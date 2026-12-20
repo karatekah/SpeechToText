@@ -22,6 +22,9 @@ header {
 }
 
 main {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 46px);
   max-width: 760px;
   margin: auto;
   padding: 0 24px 24px;
@@ -76,6 +79,7 @@ button svg {
 }
 #record:hover:enabled { filter: brightness(.92); }
 #record:active:enabled { transform: translateY(1px); }
+#record:disabled { background: #747494; box-shadow: none; }
 #record.recording { background: var(--red); }
 #record.recording #mic, #record:not(.recording) #stop { display: none; }
 
@@ -86,3 +90,43 @@ button svg {
   margin: 12px 0 24px;
 }
 #status.error { color: var(--red); }
+
+textarea {
+  flex: 1;
+  min-height: 70px;
+  resize: none;
+  width: 100%;
+  border: 1px solid #d5d8e6;
+  border-radius: 14px;
+  padding: 16px 18px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  color: inherit;
+  user-select: text;
+  caret-color: var(--accent);
+}
+textarea::placeholder { color: #72778d; }
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#copy {
+  border-radius: 10px;
+  color: #4938c5;
+  background: #e8e6ff;
+  font-size: 14px;
+  padding: 9px 16px;
+}
+#copy:hover:enabled { background: #ddd9ff; }
+#copy:disabled { background: #eaeaf1; color: #717489; }
+
+@media (max-height: 410px) {
+  .controls { padding-top: 14px; }
+  #status { margin: 8px 0 16px; }
+}
