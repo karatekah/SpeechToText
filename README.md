@@ -38,6 +38,8 @@ The first setup needs internet access. It downloads Electron, the CPU build of [
 2. Select **Stop**. The transcript appears when processing finishes.
 3. Edit the text and select **Copy**. Each new dictation starts on a new line, keeping your edits.
 
+The floating indicator shows recording time. To discard the current recording, select **Cancel** there or press **Esc** in SpeechToText. The microphone stops and your existing text stays intact.
+
 <p align="center">
   <img src="docs/assets/dictation.png" width="460" alt="SpeechToText with a Spanish transcript ready to edit and copy" />
 </p>

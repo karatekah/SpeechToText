@@ -11,6 +11,7 @@ export function createRecording(engine, onChange) {
     if (!recorder) return
     recorder.ondataavailable = null
     recorder.onerror = null
+    if (recorder.state !== 'inactive') recorder.stop()
     for (const track of recorder.stream.getTracks()) {
       track.onended = null
       track.stop()
@@ -68,5 +69,11 @@ export function createRecording(engine, onChange) {
     if (recorder.state !== 'inactive') recorder.stop()
   }
 
-  return { toggle }
+  function cancel() {
+    if (phase !== 'recording') return
+    release()
+    change('idle', { cancelled: true })
+  }
+
+  return { toggle, cancel }
 }

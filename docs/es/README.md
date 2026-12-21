@@ -38,6 +38,8 @@ La primera instalación requiere internet para descargar Electron, la versión p
 2. Pulsa **Detener**. El texto aparecerá al terminar la transcripción.
 3. Edita el texto y pulsa **Copiar**. Cada dictado comienza en una línea nueva y conserva tus cambios.
 
+El indicador flotante muestra el tiempo de grabación. Para descartar la toma, pulsa **Cancelar** en el indicador o **Esc** en SpeechToText. El micrófono se detiene y el texto anterior se conserva.
+
 <p align="center">
   <img src="../assets/dictation-es.png" width="460" alt="SpeechToText con una transcripción lista para editar y copiar" />
 </p>

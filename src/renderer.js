@@ -14,6 +14,7 @@ const messages = {
   idle: label('Ready to record', 'Listo para grabar'),
   starting: label('Opening microphone…', 'Abriendo micrófono…'),
   recording: label('Recording…', 'Grabando…'),
+  cancelled: label('Recording cancelled', 'Grabación cancelada'),
   transcribing: label('Transcribing…', 'Transcribiendo…'),
   empty: label('No speech detected. Try again.', 'No se detectó voz. Vuelve a intentarlo.'),
   setup: label('Missing engine or model. Run “npm run setup”.',
@@ -47,13 +48,14 @@ copy.addEventListener('click', async () => {
   copyTimer = setTimeout(updateCopy, 1800)
 })
 
-function render(phase, { text, error } = {}) {
+function render(phase, { text, error, cancelled } = {}) {
   const active = phase === 'recording'
   record.disabled = phase !== 'idle' && !active
   record.classList.toggle('recording', active)
   caption.textContent = active ? label('Stop', 'Detener') : label('Record', 'Grabar')
   statusLine.classList.toggle('error', Boolean(error))
-  statusLine.textContent = messages[error || phase]
+  statusLine.textContent = cancelled ? messages.cancelled : messages[error || phase]
+  window.dictation.indicate(error ? 'error' : phase, statusLine.textContent)
 
   if (text) {
     const separator = transcript.value && !transcript.value.endsWith('\n') ? '\n' : ''
@@ -65,5 +67,9 @@ function render(phase, { text, error } = {}) {
 
 const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
+window.dictation.onCancel(recording.cancel)
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.isComposing) recording.cancel()
+})
 updateCopy()
 render('idle')

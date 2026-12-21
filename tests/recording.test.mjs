@@ -65,3 +65,24 @@ test('a missing model or a disconnected microphone leaves the controls ready for
   assert.equal(events.at(-1), 'microphone')
   assert.equal(track.readyState, 'ended')
 })
+
+test('cancel discards the audio and releases the microphone before the next take', async () => {
+  const track = microphone()
+  let transcribed = false
+  const engine = {
+    isReady: async () => true,
+    transcribe: async () => { transcribed = true }
+  }
+  const updates = []
+  const recording = createRecording(engine, (phase, result) => updates.push({ phase, result }))
+  await recording.toggle()
+  recording.cancel()
+  assert.equal(track.readyState, 'ended')
+  assert.deepEqual(updates.at(-1), { phase: 'idle', result: { cancelled: true } })
+  microphone()
+  await recording.toggle()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(updates.at(-1).phase, 'recording')
+  assert.equal(transcribed, false)
+  recording.cancel()
+})

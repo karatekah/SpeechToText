@@ -1,8 +1,8 @@
-const { app, BrowserWindow, clipboard, Menu } = require('electron')
+const { app, BrowserWindow, clipboard, Menu, screen } = require('electron')
 const path = require('node:path')
 const { isReady, transcribe } = require('./transcriber')
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
   const window = new BrowserWindow({
     width: 480,
@@ -15,9 +15,25 @@ app.whenReady().then(() => {
     webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') }
   })
 
+  // An owned window would disappear when the main window is minimized.
+  const indicator = new BrowserWindow({
+    width: 304,
+    height: 58,
+    show: false,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    focusable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    webPreferences: { preload: path.join(__dirname, 'indicator.js') }
+  })
+
   const page = window.webContents
-  page.setWindowOpenHandler(() => ({ action: 'deny' }))
-  page.on('will-navigate', event => event.preventDefault())
+  for (const contents of [page, indicator.webContents]) {
+    contents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    contents.on('will-navigate', event => event.preventDefault())
+  }
   page.session.setPermissionRequestHandler((sender, permission, respond, details) => {
     respond(sender === page && permission === 'media' &&
       details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio')
@@ -30,6 +46,29 @@ app.whenReady().then(() => {
     clipboard.writeText(text)
   })
 
+  let hideTimer
+  page.ipc.on('indicator:update', (_, phase, message) => {
+    clearTimeout(hideTimer)
+    if (phase === 'idle' || phase === 'starting' || (phase === 'error' && window.isFocused())) {
+      indicator.hide()
+      return
+    }
+    if (!indicator.isVisible()) {
+      const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
+      const [width, height] = indicator.getSize()
+      indicator.setPosition(area.x + Math.round((area.width - width) / 2), area.y + area.height - height - 24)
+      indicator.showInactive()
+    }
+    indicator.webContents.send('indicator:display', phase, message)
+    if (phase === 'error') hideTimer = setTimeout(() => indicator.hide(), 4000)
+  })
+  indicator.webContents.ipc.on('indicator:cancel', () => page.send('dictation:cancel'))
+  window.on('closed', () => {
+    clearTimeout(hideTimer)
+    indicator.destroy()
+  })
+
+  await indicator.loadFile(path.join(__dirname, 'indicator.html'))
   window.loadFile(path.join(__dirname, 'index.html'))
 })
 
