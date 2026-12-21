@@ -6,8 +6,10 @@
   "main": "src/main.js",
   "scripts": {
     "setup": "install-electron && node scripts/setup.js",
+    "prestart": "node scripts/build-input.js",
     "start": "electron .",
-    "test": "node --test"
+    "test": "node --test",
+    "test:windows": "node scripts/build-input.js --test"
   },
   "devDependencies": {
     "electron": "45.8.2"

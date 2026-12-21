@@ -1,6 +1,7 @@
 const { app, BrowserWindow, clipboard, globalShortcut, Menu, screen } = require('electron')
 const path = require('node:path')
 const { isReady, transcribe } = require('./transcriber')
+const { openInput } = require('./windows')
 
 const shortcut = 'Control+Shift+Space'
 
@@ -41,6 +42,9 @@ app.whenReady().then(async () => {
       details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio')
   })
 
+  const input = openInput()
+  let idle = true
+  let target
   page.ipc.handle('dictation:ready', isReady)
   page.ipc.handle('dictation:transcribe', (_, samples) => transcribe(samples))
   page.ipc.handle('dictation:copy', (_, text) => {
@@ -50,6 +54,11 @@ app.whenReady().then(async () => {
 
   let hideTimer
   page.ipc.on('indicator:update', (_, phase, message) => {
+    idle = phase === 'idle' || phase === 'error'
+    if (idle && target) {
+      input.clear()
+      target = undefined
+    }
     clearTimeout(hideTimer)
     if (phase === 'idle' || phase === 'starting' || (phase === 'error' && window.isFocused())) {
       indicator.hide()
@@ -66,13 +75,19 @@ app.whenReady().then(async () => {
   })
   indicator.webContents.ipc.on('indicator:cancel', () => page.send('dictation:cancel'))
   window.on('closed', () => {
+    input.close()
     clearTimeout(hideTimer)
     indicator.destroy()
   })
 
   await indicator.loadFile(path.join(__dirname, 'indicator.html'))
   const registered = globalShortcut.register(shortcut, () => {
-    if (!page.isDestroyed()) page.send('dictation:toggle')
+    if (page.isDestroyed() || page.isLoading()) return
+    if (idle) {
+      idle = false
+      if (!window.isFocused()) target = input.capture()
+    }
+    page.send('dictation:toggle')
   })
   page.on('did-finish-load', () => page.send('dictation:shortcut', { shortcut, registered }))
   window.loadFile(path.join(__dirname, 'index.html'))

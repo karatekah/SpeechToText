@@ -63,6 +63,8 @@ La aplicación no guarda grabaciones ni historial. **Copia el texto antes de cer
 
 ## Pruebas
 
+En Windows, `npm start` compila el componente de entrada en `.local/` con el compilador de .NET Framework incluido en Windows 11. Ejecuta `npm run test:windows` con el escritorio desbloqueado para comprobar cómo identifica la ventana activa. Mantén activa la ventana de prueba hasta que se cierre.
+
 Ejecuta `npm test` después de la instalación. Las pruebas cubren pulsaciones repetidas, desconexión del micrófono, falta del modelo, audio vacío y silencio. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
 
 Para probar el atajo global, minimiza SpeechToText y abre el Bloc de notas. Inicia y detén un dictado con **Ctrl + Mayús + Espacio**. El Bloc de notas debe seguir activo y el texto debe aparecer en SpeechToText. Cancela una segunda grabación y comprueba que se conserva la primera transcripción.

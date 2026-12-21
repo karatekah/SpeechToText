@@ -63,6 +63,8 @@ The app saves no recordings or transcript history. **Copy your text before closi
 
 ## Tests
 
+On Windows, `npm start` builds the input helper in `.local/` with the .NET Framework compiler included in Windows 11. Run `npm run test:windows` on an unlocked desktop to check how the helper identifies the active window. Leave the test window focused until it closes.
+
 Run `npm test` after setup. The tests cover repeated recording commands, microphone disconnects, missing models, empty input and silence. With a Spanish Windows speech synthesis voice installed, they also transcribe a generated sentence through the real engine without opening the microphone.
 
 To check the global shortcut, minimize SpeechToText and open Notepad. Start and stop a dictation with **Ctrl + Shift + Space**. Notepad should keep focus and the transcript should appear in SpeechToText. Cancel a second recording and check that the first transcript stays intact.
