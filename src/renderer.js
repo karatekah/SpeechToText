@@ -7,6 +7,7 @@ document.documentElement.lang = spanish ? 'es' : 'en'
 const record = document.querySelector('#record')
 const caption = record.querySelector('span')
 const statusLine = document.querySelector('#status')
+const shortcutHint = document.querySelector('#shortcut')
 const transcript = document.querySelector('#transcript')
 const copy = document.querySelector('#copy')
 const copyLabel = copy.querySelector('span')
@@ -55,6 +56,7 @@ function render(phase, { text, error, cancelled } = {}) {
   caption.textContent = active ? label('Stop', 'Detener') : label('Record', 'Grabar')
   statusLine.classList.toggle('error', Boolean(error))
   statusLine.textContent = cancelled ? messages.cancelled : messages[error || phase]
+  shortcutHint.hidden = !shortcutHint.childElementCount || record.disabled || Boolean(error)
   window.dictation.indicate(error ? 'error' : phase, statusLine.textContent)
 
   if (text) {
@@ -67,7 +69,25 @@ function render(phase, { text, error, cancelled } = {}) {
 
 const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
+window.dictation.onToggle(recording.toggle)
 window.dictation.onCancel(recording.cancel)
+window.dictation.onShortcut(({ shortcut, registered }) => {
+  const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
+  const keys = shortcut.split('+').map(key => names[key] || key)
+  if (!registered) {
+    messages.idle = keys.join(' + ') + label(' unavailable. Use Record.', ' no disponible. Usa Grabar.')
+    statusLine.textContent = messages.idle
+    return
+  }
+  record.setAttribute('aria-keyshortcuts', shortcut)
+  for (const key of keys) {
+    const kbd = document.createElement('kbd')
+    kbd.textContent = key
+    if (shortcutHint.childElementCount) shortcutHint.append(' + ')
+    shortcutHint.append(kbd)
+  }
+  shortcutHint.hidden = false
+})
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.isComposing) recording.cancel()
 })

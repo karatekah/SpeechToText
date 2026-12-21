@@ -83,13 +83,31 @@ button svg {
 #record.recording { background: var(--red); }
 #record.recording #mic, #record:not(.recording) #stop { display: none; }
 
-#status {
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 24px;
   text-align: center;
   font-size: 14px;
   color: var(--muted);
-  margin: 12px 0 24px;
+  margin: 14px 0 22px;
 }
+#status { margin: 0; }
 #status.error { color: var(--red); }
+#shortcut { font-size: 12px; }
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  color: #4c506b;
+  border: 1px solid #d5d8e6;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: inherit;
+  background: white;
+}
 
 textarea {
   flex: 1;
@@ -128,5 +146,5 @@ footer {
 
 @media (max-height: 410px) {
   .controls { padding-top: 14px; }
-  #status { margin: 8px 0 16px; }
+  .feedback { margin: 8px 0 16px; }
 }

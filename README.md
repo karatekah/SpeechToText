@@ -8,9 +8,9 @@
 
 **Dictate in Spanish, even offline.**
 
-Record a thought, edit the transcript and copy it into any app.
+Start recording from any app with **Ctrl + Shift + Space**. Edit the transcript in SpeechToText and copy it when you're ready.
 
-[![Version 0.0.1](https://img.shields.io/badge/version-0.0.1-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#local-processing)
+[![Version 0.0.2](https://img.shields.io/badge/version-0.0.2-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#local-processing)
 
 [Quick start](#quick-start) · [First dictation](#first-dictation) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
 
@@ -34,11 +34,16 @@ The first setup needs internet access. It downloads Electron, the CPU build of [
 
 ## First dictation
 
-1. Select **Record** and speak in Spanish.
-2. Select **Stop**. The transcript appears when processing finishes.
-3. Edit the text and select **Copy**. Each new dictation starts on a new line, keeping your edits.
+1. Leave SpeechToText open or minimized. Press **Ctrl + Shift + Space** or select **Record**.
+2. Start speaking in Spanish when the floating timer appears. Press the shortcut again or select **Stop**.
+3. Open SpeechToText to review the transcript. Each new dictation starts on a new line and keeps your edits.
+4. Select **Copy** and paste the text into the app of your choice.
 
-The floating indicator shows recording time. To discard the current recording, select **Cancel** there or press **Esc** in SpeechToText. The microphone stops and your existing text stays intact.
+<p align="center">
+  <img src="docs/assets/recording.png" width="304" alt="Floating recording timer and Cancel button" />
+</p>
+
+To discard a recording, select **Cancel** on the indicator or press **Esc** while SpeechToText has focus. The microphone stops and your existing text stays intact.
 
 <p align="center">
   <img src="docs/assets/dictation.png" width="460" alt="SpeechToText with a Spanish transcript ready to edit and copy" />
@@ -54,7 +59,10 @@ The app saves no recordings or transcript history. **Copy your text before closi
 
 - **Missing model or engine?** Run `npm run setup` again. [Setup](scripts/setup.js) verifies both downloads against pinned SHA-256 hashes and reuses valid files in `.local/`.
 - **Microphone unavailable?** Check the default input and enable microphone access for desktop apps in Windows privacy settings.
+- **Shortcut unavailable?** Use **Record** and **Stop**. To enable the shortcut, free it in the other app and restart SpeechToText.
 
 ## Tests
 
 Run `npm test` after setup. The tests cover repeated recording commands, microphone disconnects, missing models, empty input and silence. With a Spanish Windows speech synthesis voice installed, they also transcribe a generated sentence through the real engine without opening the microphone.
+
+To check the global shortcut, minimize SpeechToText and open Notepad. Start and stop a dictation with **Ctrl + Shift + Space**. Notepad should keep focus and the transcript should appear in SpeechToText. Cancel a second recording and check that the first transcript stays intact.

@@ -1,6 +1,8 @@
-const { app, BrowserWindow, clipboard, Menu, screen } = require('electron')
+const { app, BrowserWindow, clipboard, globalShortcut, Menu, screen } = require('electron')
 const path = require('node:path')
 const { isReady, transcribe } = require('./transcriber')
+
+const shortcut = 'Control+Shift+Space'
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
@@ -69,7 +71,12 @@ app.whenReady().then(async () => {
   })
 
   await indicator.loadFile(path.join(__dirname, 'indicator.html'))
+  const registered = globalShortcut.register(shortcut, () => {
+    if (!page.isDestroyed()) page.send('dictation:toggle')
+  })
+  page.on('did-finish-load', () => page.send('dictation:shortcut', { shortcut, registered }))
   window.loadFile(path.join(__dirname, 'index.html'))
 })
 
 app.on('window-all-closed', () => app.quit())
+app.on('will-quit', () => globalShortcut.unregisterAll())
