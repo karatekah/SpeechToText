@@ -1,3 +1,5 @@
+import { createRecording } from './recording.mjs'
+
 const spanish = navigator.language.startsWith('es')
 const label = (english, spanishText) => spanish ? spanishText : english
 document.documentElement.lang = spanish ? 'es' : 'en'
@@ -8,11 +10,19 @@ const statusLine = document.querySelector('#status')
 const transcript = document.querySelector('#transcript')
 const copy = document.querySelector('#copy')
 const copyLabel = copy.querySelector('span')
-const ready = label('Ready to record', 'Listo para grabar')
-const noAudio = label('No speech detected. Try again.', 'No se detectó voz. Vuelve a intentarlo.')
-const setup = label('Missing engine or model. Run “npm run setup”.',
-  'Falta el motor o el modelo. Ejecuta «npm run setup».')
-let recorder
+const messages = {
+  idle: label('Ready to record', 'Listo para grabar'),
+  starting: label('Opening microphone…', 'Abriendo micrófono…'),
+  recording: label('Recording…', 'Grabando…'),
+  transcribing: label('Transcribing…', 'Transcribiendo…'),
+  empty: label('No speech detected. Try again.', 'No se detectó voz. Vuelve a intentarlo.'),
+  setup: label('Missing engine or model. Run “npm run setup”.',
+    'Falta el motor o el modelo. Ejecuta «npm run setup».'),
+  microphone: label('Check your microphone and its permissions.',
+    'Revisa el micrófono y sus permisos.'),
+  engine: label('Transcription failed. Repair the engine with “npm run setup”.',
+    'Falló la transcripción. Repara el motor con «npm run setup».')
+}
 let copyTimer
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
@@ -37,81 +47,23 @@ copy.addEventListener('click', async () => {
   copyTimer = setTimeout(updateCopy, 1800)
 })
 
-function reset(message, error = false) {
-  recorder = null
-  record.disabled = false
-  record.classList.remove('recording')
-  caption.textContent = label('Record', 'Grabar')
-  statusLine.classList.toggle('error', error)
-  statusLine.textContent = message
-}
+function render(phase, { text, error } = {}) {
+  const active = phase === 'recording'
+  record.disabled = phase !== 'idle' && !active
+  record.classList.toggle('recording', active)
+  caption.textContent = active ? label('Stop', 'Detener') : label('Record', 'Grabar')
+  statusLine.classList.toggle('error', Boolean(error))
+  statusLine.textContent = messages[error || phase]
 
-async function finish(blob) {
-  record.disabled = true
-  record.classList.remove('recording')
-  caption.textContent = label('Record', 'Grabar')
-  statusLine.textContent = label('Transcribing…', 'Transcribiendo…')
-  let audio
-  try {
-    const context = new OfflineAudioContext(1, 1, 16000)
-    audio = await context.decodeAudioData(await blob.arrayBuffer())
-  } catch {
-    return reset(noAudio, true)
-  }
-
-  try {
-    const text = await window.dictation.transcribe(audio.getChannelData(0))
-    if (!text) return reset(noAudio, true)
+  if (text) {
     const separator = transcript.value && !transcript.value.endsWith('\n') ? '\n' : ''
     transcript.value += separator + text
     transcript.scrollTop = transcript.scrollHeight
     updateCopy()
-    reset(ready)
-  } catch {
-    reset(label('Transcription failed. Repair the engine with “npm run setup”.',
-      'Falló la transcripción. Repara el motor con «npm run setup».'), true)
   }
 }
 
-record.addEventListener('click', async () => {
-  record.disabled = true
-  if (recorder) {
-    if (recorder.state !== 'inactive') recorder.stop()
-    return
-  }
-
-  const available = await window.dictation.isReady().catch(() => false)
-  if (!available) return reset(setup, true)
-
-  let stream
-  function release() {
-    stream?.getTracks().forEach(track => track.stop())
-  }
-
-  function failed() {
-    release()
-    reset(label('Check your microphone and its permissions.',
-      'Revisa el micrófono y sus permisos.'), true)
-  }
-
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
-    recorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=pcm' })
-    recorder.onerror = failed
-    recorder.ondataavailable = event => {
-      release()
-      if (event.target === recorder) finish(event.data)
-    }
-    recorder.start()
-    record.disabled = false
-    record.classList.add('recording')
-    caption.textContent = label('Stop', 'Detener')
-    statusLine.classList.remove('error')
-    statusLine.textContent = label('Recording…', 'Grabando…')
-  } catch {
-    failed()
-  }
-})
-
+const recording = createRecording(window.dictation, render)
+record.addEventListener('click', recording.toggle)
 updateCopy()
-reset(ready)
+render('idle')

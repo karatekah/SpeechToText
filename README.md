@@ -55,4 +55,4 @@ The app saves no recordings or transcript history. **Copy your text before closi
 
 ## Tests
 
-Run `npm test` after setup. The tests cover empty input and silence. With a Spanish Windows speech synthesis voice installed, they also transcribe a generated sentence through the real engine without opening the microphone.
+Run `npm test` after setup. The tests cover repeated recording commands, microphone disconnects, missing models, empty input and silence. With a Spanish Windows speech synthesis voice installed, they also transcribe a generated sentence through the real engine without opening the microphone.

@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createRecording } from '../src/recording.mjs'
+
+// Stand in for the microphone and browser codec. Node runs this file in its own process.
+const samples = new Float32Array([0.25, -0.5])
+function microphone() {
+  const track = { readyState: 'live', stop() { this.readyState = 'ended' } }
+  navigator.mediaDevices = { getUserMedia: async () => ({ getTracks: () => [track] }) }
+  globalThis.MediaRecorder = class {
+    constructor(stream) { this.stream = stream }
+    start() { this.state = 'recording' }
+    stop() {
+      this.state = 'inactive'
+      queueMicrotask(() => this.ondataavailable?.({ data: new Blob(['audio']) }))
+    }
+  }
+  globalThis.OfflineAudioContext = class {
+    async decodeAudioData() { return { getChannelData: () => samples } }
+  }
+  return track
+}
+
+test('a toggle during startup or transcription cannot start another recording', async () => {
+  const track = microphone()
+  const pending = Promise.withResolvers()
+  const done = Promise.withResolvers()
+  const events = []
+  const engine = {
+    isReady: async () => true,
+    transcribe: async audio => {
+      assert.deepEqual(audio, samples)
+      return pending.promise
+    }
+  }
+  const recording = createRecording(engine, (phase, result) => {
+    events.push(phase)
+    if (phase === 'idle') done.resolve(result)
+  })
+  const opening = recording.toggle()
+  recording.toggle()
+  await opening
+  recording.toggle()
+  recording.toggle()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(track.readyState, 'ended')
+  assert.deepEqual(events, ['starting', 'recording', 'transcribing'])
+  pending.resolve('Buenos días.')
+  assert.deepEqual(await done.promise, { text: 'Buenos días.' })
+})
+
+test('a missing model or a disconnected microphone leaves the controls ready for retry', async () => {
+  const track = microphone()
+  let ready = false
+  const events = []
+  const recording = createRecording({ isReady: async () => ready }, (phase, { error }) => {
+    events.push(error || phase)
+  })
+  await recording.toggle()
+  assert.equal(events.at(-1), 'setup')
+  ready = true
+  await recording.toggle()
+  assert.equal(events.at(-1), 'recording')
+  track.onended()
+  assert.equal(events.at(-1), 'microphone')
+  assert.equal(track.readyState, 'ended')
+})

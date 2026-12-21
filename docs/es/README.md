@@ -55,4 +55,4 @@ La aplicación no guarda grabaciones ni historial. **Copia el texto antes de cer
 
 ## Pruebas
 
-Ejecuta `npm test` después de la instalación. Las pruebas cubren el audio vacío y el silencio. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
+Ejecuta `npm test` después de la instalación. Las pruebas cubren pulsaciones repetidas, desconexión del micrófono, falta del modelo, audio vacío y silencio. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
