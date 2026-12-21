@@ -10,11 +10,12 @@ const modified = file => statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0
 
 mkdirSync('.local', { recursive: true })
 if (test || modified(output) < Math.max(modified(source), modified(__filename))) {
-  const references = ['UIAutomationClient', 'UIAutomationTypes', 'WindowsBase']
-    .map(name => '/reference:' + path.join(framework, 'WPF', name + '.dll'))
+  const assemblies = ['UIAutomationClient', 'UIAutomationTypes', 'WindowsBase']
+  if (test) assemblies.push('PresentationCore', 'PresentationFramework', 'WindowsFormsIntegration')
+  const references = assemblies.map(name => '/reference:' + path.join(framework, 'WPF', name + '.dll'))
   execFileSync(path.join(framework, 'csc.exe'), [
     '/nologo', '/platform:x64', '/out:' + output, ...references, source,
-    ...(test ? ['/main:WindowsInputTests', path.resolve('tests', 'WindowsInput.cs')] : [])
+    ...(test ? ['/reference:System.Xaml.dll', '/main:WindowsInputTests', path.resolve('tests', 'WindowsInput.cs')] : [])
   ], { stdio: 'inherit', windowsHide: true })
 }
 if (test) execFileSync(output, [], { stdio: 'inherit' })

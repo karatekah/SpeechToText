@@ -55,7 +55,9 @@ Los controles aparecen en español si el sistema está en español. En otros idi
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.
 
-La aplicación no guarda grabaciones ni historial. **Copia el texto antes de cerrar la ventana.** Lo que copies permanecerá en el portapapeles de Windows.
+La aplicación no guarda grabaciones ni historial. **Guarda el texto que necesites antes de cerrar la ventana.**
+
+La inserción automática usa el control de edición de Windows o la entrada de teclado Unicode en campos compatibles, incluidos los de navegadores. Conserva el portapapeles incluso si copias algo durante la transcripción. Solo el botón **Copiar** reemplaza su contenido.
 
 - **¿Falta el motor o el modelo?** Vuelve a ejecutar `npm run setup`. [El script](../../scripts/setup.js) verifica ambas descargas con SHA-256 y reutiliza los archivos válidos de `.local/`.
 - **¿No funciona el micrófono?** Revisa la entrada predeterminada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.

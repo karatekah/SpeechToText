@@ -1,11 +1,15 @@
 using System;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 // Run explicitly on an interactive desktop. Never send test text to another window.
 class WindowsInputTests
 {
+    [DllImport("user32.dll")]
+    static extern uint GetClipboardSequenceNumber();
+
     static void Check(bool condition, string description)
     {
         if (!condition) throw new Exception(description);
@@ -18,13 +22,20 @@ class WindowsInputTests
         using (var form = new Form { Text = "SpeechToText input test" })
         {
             var field = new TextBox { Dock = DockStyle.Top, Text = "antes [selección] después" };
+            var editor = new System.Windows.Controls.TextBox();
+            form.Controls.Add(new System.Windows.Forms.Integration.ElementHost {
+                Dock = DockStyle.Bottom, Child = editor
+            });
             form.Controls.Add(field);
             form.Shown += async delegate {
                 try
                 {
                     form.Activate();
                     field.Focus();
+                    await Task.Delay(150);
+                    Check(field.Focused && Form.ActiveForm == form, "test window owns the keyboard");
                     var window = form.Handle;
+                    uint clipboard = GetClipboardSequenceNumber();
                     var pid = Process.GetCurrentProcess().Id;
                     var target = await Task.Run(() => Target.Capture(0));
                     Check(target != null && target.Window == window && target.ProcessId == pid,
@@ -42,6 +53,17 @@ class WindowsInputTests
                           await Task.Run(() => next.Insert(" ¿Qué tal?")) &&
                           field.Text == "antes ¡Buenos días! después ¿Qué tal?",
                           "a second dictation inserts only the latest phrase");
+                    Check(clipboard == GetClipboardSequenceNumber(), "native insertion preserves the clipboard");
+
+                    editor.Focus();
+                    await Task.Delay(100);
+                    var managed = await Task.Run(() => Target.Capture(0));
+                    Check(managed != null && managed.Window == window, "captures a windowless text field");
+                    clipboard = GetClipboardSequenceNumber();
+                    Check(await Task.Run(() => managed.Insert("¡Año 2026!")), "sends Unicode text");
+                    await Task.Delay(250);
+                    Check(editor.Text == "¡Año 2026!", "the field receives the full phrase");
+                    Check(clipboard == GetClipboardSequenceNumber(), "Unicode input preserves the clipboard");
                 }
                 catch (Exception error)
                 {

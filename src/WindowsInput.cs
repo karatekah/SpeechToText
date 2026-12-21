@@ -25,6 +25,21 @@ sealed class Target
     static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam,
         string text, uint flags, uint timeout, out IntPtr result);
 
+    // INPUT on Windows x64. Only the Unicode keyboard fields are populated.
+    [StructLayout(LayoutKind.Explicit, Size = 40)]
+    struct Input
+    {
+        [FieldOffset(0)] public uint Type;
+        [FieldOffset(10)] public ushort Scan;
+        [FieldOffset(12)] public uint Flags;
+    }
+
+    [DllImport("user32.dll")]
+    static extern uint SendInput(uint count, Input[] inputs, int size);
+
+    [DllImport("user32.dll")]
+    static extern short GetAsyncKeyState(int key);
+
     public readonly IntPtr Window;
     public readonly int ProcessId;
     readonly AutomationElement field;
@@ -49,9 +64,39 @@ sealed class Target
         return new Target(window, pid, field);
     }
 
+    // Browser and WPF fields often share a window handle with the rest of the page.
+    bool TypeText(AutomationElement current, string text)
+    {
+        var type = current.Current.ControlType;
+        if (type != ControlType.Edit && type != ControlType.Document) return false;
+        var readOnly = current.GetCurrentPropertyValue(ValuePattern.IsReadOnlyProperty, true);
+        if (readOnly == AutomationElement.NotSupported)
+        {
+            object pattern;
+            if (!current.TryGetCurrentPattern(TextPattern.Pattern, out pattern)) return false;
+            readOnly = ((TextPattern)pattern).DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
+        }
+        if (!false.Equals(readOnly)) return false;
+
+        const uint KEYBOARD = 1, UNICODE = 4, UP = 2;
+        var events = new Input[text.Length * 2];
+        for (int i = 0; i < text.Length; i++)
+        {
+            events[2*i] = new Input { Type = KEYBOARD, Scan = text[i], Flags = UNICODE };
+            events[2*i+1] = new Input { Type = KEYBOARD, Scan = text[i], Flags = UNICODE | UP };
+        }
+        if (!Automation.Compare(current, AutomationElement.FocusedElement)) return false;
+        // Never combine dictated characters with a held shortcut or a mouse selection.
+        foreach (int key in new[] { 1, 2, 16, 17, 18, 91, 92 })
+            if (GetAsyncKeyState(key) < 0) return false;
+        return GetForegroundWindow() == Window &&
+            SendInput((uint)events.Length, events, Marshal.SizeOf(typeof(Input))) == events.Length;
+    }
+
     public bool Insert(string text)
     {
         if (String.IsNullOrWhiteSpace(text) || GetForegroundWindow() != Window) return false;
+        foreach (char ch in text) if (Char.IsControl(ch)) return false;
         var current = AutomationElement.FocusedElement;
         if (current == null || !Automation.Compare(field, current) ||
             current.Current.ProcessId != ProcessId || current.Current.IsPassword ||
@@ -59,10 +104,10 @@ sealed class Target
 
         var handle = new IntPtr(current.Current.NativeWindowHandle);
         var name = new StringBuilder(128);
-        if (handle == IntPtr.Zero || GetClassName(handle, name, name.Capacity) == 0) return false;
+        if (handle != IntPtr.Zero && GetClassName(handle, name, name.Capacity) == 0) return false;
         var type = name.ToString().ToLowerInvariant();
         if (type != "edit" && !type.StartsWith("windowsforms10.edit.") &&
-            !type.StartsWith("richedit")) return false;
+            !type.StartsWith("richedit")) return TypeText(current, text);
 
         const int GWL_STYLE = -16, ES_PASSWORD = 0x20, ES_READONLY = 0x800;
         const uint GA_ROOT = 2, EM_REPLACESEL = 0xC2, SMTO_ABORTIFHUNG = 2;

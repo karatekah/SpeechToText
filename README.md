@@ -55,7 +55,9 @@ The controls follow the system language on Spanish systems and default to Englis
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.
 
-The app saves no recordings or transcript history. **Copy your text before closing the window.** Copied text stays on the Windows clipboard.
+The app saves no recordings or transcript history. **Keep any text you need before closing the window.**
+
+Automatic insertion uses the Windows edit control or Unicode keyboard input for compatible fields, including browser text boxes. It leaves the clipboard alone, even if you copy something while the speech engine is running. Only the **Copy** button replaces the clipboard.
 
 - **Missing model or engine?** Run `npm run setup` again. [Setup](scripts/setup.js) verifies both downloads against pinned SHA-256 hashes and reuses valid files in `.local/`.
 - **Microphone unavailable?** Check the default input and enable microphone access for desktop apps in Windows privacy settings.
