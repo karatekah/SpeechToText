@@ -8,9 +8,9 @@
 
 **Dictate in Spanish, even offline.**
 
-Start recording from any app with **Ctrl + Shift + Space**. Edit the transcript in SpeechToText and copy it when you're ready.
+Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-[![Version 0.0.2](https://img.shields.io/badge/version-0.0.2-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#local-processing)
+[![Version 0.0.3](https://img.shields.io/badge/version-0.0.3-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#local-processing)
 
 [Quick start](#quick-start) · [First dictation](#first-dictation) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
 
@@ -34,20 +34,22 @@ The first setup needs internet access. It downloads Electron, the CPU build of [
 
 ## First dictation
 
-1. Leave SpeechToText open or minimized. Press **Ctrl + Shift + Space** or select **Record**.
-2. Start speaking in Spanish when the floating timer appears. Press the shortcut again or select **Stop**.
-3. If you started with the shortcut in a supported Windows text box, leave it focused. The new phrase replaces the selection or goes at the cursor.
-4. Open SpeechToText to review the transcript. Each dictation starts on a new line and keeps your edits. **Copy** copies the entire editor.
+1. Leave SpeechToText open or minimized. Place the cursor in a compatible text field in another app.
+2. Press **Ctrl + Shift + Space**. Start speaking in Spanish when the floating timer appears.
+3. Press the shortcut again and keep the same field focused. The new phrase replaces the selection or goes at the cursor.
+4. Review your dictations in SpeechToText. Each one starts on a new line and keeps your previous edits.
 
 <p align="center">
   <img src="docs/assets/recording.png" width="304" alt="Floating recording timer and Cancel button" />
 </p>
 
-To discard a recording, select **Cancel** on the indicator or press **Esc** while SpeechToText has focus. The microphone stops and your existing text stays intact.
+To cancel, select **Cancel** on the indicator or press **Esc** in SpeechToText. To dictate only in the editor, start with **Record** or use the shortcut while SpeechToText has focus.
 
 <p align="center">
   <img src="docs/assets/dictation.png" width="460" alt="SpeechToText with a Spanish transcript ready to edit and copy" />
 </p>
+
+If you switch fields, the target closes or Windows blocks input, SpeechToText keeps the text for you. Use **Copy latest dictation** before editing to recover just the new phrase. **Copy** always copies the entire editor. Check the destination before pasting because some apps ignore automated input.
 
 The controls follow the system language on Spanish systems and default to English elsewhere. Speech recognition uses Spanish in both cases.
 
@@ -57,7 +59,7 @@ Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 1
 
 The app saves no recordings or transcript history. **Keep any text you need before closing the window.**
 
-Automatic insertion uses the Windows edit control or Unicode keyboard input for compatible fields, including browser text boxes. It leaves the clipboard alone, even if you copy something while the speech engine is running. Only the **Copy** button replaces the clipboard.
+The Windows helper checks the foreground window and focused field. It uses the native edit control or Unicode keyboard input, leaving the clipboard untouched even if you copy something during transcription. Only the copy buttons write to the clipboard. Password fields, read-only controls and apps that do not expose an editable field are excluded.
 
 - **Missing model or engine?** Run `npm run setup` again. [Setup](scripts/setup.js) verifies both downloads against pinned SHA-256 hashes and reuses valid files in `.local/`.
 - **Microphone unavailable?** Check the default input and enable microphone access for desktop apps in Windows privacy settings.
@@ -65,8 +67,8 @@ Automatic insertion uses the Windows edit control or Unicode keyboard input for 
 
 ## Tests
 
-On Windows, `npm start` builds the input helper in `.local/` with the .NET Framework compiler included in Windows 11. Run `npm run test:windows` on an unlocked desktop to check how the helper identifies the active window. Leave the test window focused until it closes.
+On Windows, `npm start` builds the local input helper with the .NET Framework compiler included in Windows 11. Run `npm run test:windows` on an unlocked desktop. Leave the test window focused while it checks selection replacement, Unicode input, focus changes and clipboard preservation.
 
-Run `npm test` after setup. The tests cover repeated recording commands, microphone disconnects, missing models, empty input and silence. With a Spanish Windows speech synthesis voice installed, they also transcribe a generated sentence through the real engine without opening the microphone.
+Run `npm test` after setup. It covers recording, cancellation, missing models, silence, destination changes and manual recovery. With a Spanish Windows speech synthesis voice installed, it also transcribes a generated sentence through the real engine without opening the microphone.
 
-To check the global shortcut, minimize SpeechToText and open Notepad. Start and stop a dictation with **Ctrl + Shift + Space**. Notepad should keep focus and the transcript should appear in SpeechToText. Cancel a second recording and check that the first transcript stays intact.
+For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from SpeechToText instead.

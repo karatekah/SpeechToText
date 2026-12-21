@@ -2,6 +2,7 @@ const { app, BrowserWindow, clipboard, globalShortcut, Menu, screen } = require(
 const path = require('node:path')
 const { isReady, transcribe } = require('./transcriber')
 const { openInput } = require('./windows')
+const { createDictation } = require('./dictation')
 
 const shortcut = 'Control+Shift+Space'
 
@@ -43,15 +44,12 @@ app.whenReady().then(async () => {
   })
 
   const input = openInput()
-  let idle = true
-  let target
-  page.ipc.handle('dictation:ready', isReady)
-  page.ipc.handle('dictation:transcribe', async (_, samples) => {
-    const destination = target
-    const text = await transcribe(samples)
-    if (text && await destination && target === destination) await input.insert(text)
-    return text
+  const dictation = createDictation(input, transcribe)
+  page.ipc.handle('dictation:ready', () => {
+    dictation.start(false)
+    return isReady()
   })
+  page.ipc.handle('dictation:transcribe', (_, samples) => dictation.finish(samples))
   page.ipc.handle('dictation:copy', (_, text) => {
     if (typeof text !== 'string') throw new TypeError('Expected plain text')
     clipboard.writeText(text)
@@ -59,11 +57,7 @@ app.whenReady().then(async () => {
 
   let hideTimer
   page.ipc.on('indicator:update', (_, phase, message) => {
-    idle = phase === 'idle' || phase === 'error'
-    if (idle && target) {
-      input.clear()
-      target = undefined
-    }
+    if (phase === 'idle' || phase === 'error') dictation.reset()
     clearTimeout(hideTimer)
     if (phase === 'idle' || phase === 'starting' || (phase === 'error' && window.isFocused())) {
       indicator.hide()
@@ -79,7 +73,12 @@ app.whenReady().then(async () => {
     if (phase === 'error') hideTimer = setTimeout(() => indicator.hide(), 4000)
   })
   indicator.webContents.ipc.on('indicator:cancel', () => page.send('dictation:cancel'))
+  page.on('render-process-gone', () => {
+    dictation.reset()
+    indicator.hide()
+  })
   window.on('closed', () => {
+    dictation.reset()
     input.close()
     clearTimeout(hideTimer)
     indicator.destroy()
@@ -88,10 +87,7 @@ app.whenReady().then(async () => {
   await indicator.loadFile(path.join(__dirname, 'indicator.html'))
   const registered = globalShortcut.register(shortcut, () => {
     if (page.isDestroyed() || page.isLoading()) return
-    if (idle) {
-      idle = false
-      if (!window.isFocused()) target = input.capture()
-    }
+    dictation.start(!window.isFocused())
     page.send('dictation:toggle')
   })
   page.on('did-finish-load', () => page.send('dictation:shortcut', { shortcut, registered }))

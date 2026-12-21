@@ -10,6 +10,7 @@ const statusLine = document.querySelector('#status')
 const shortcutHint = document.querySelector('#shortcut')
 const transcript = document.querySelector('#transcript')
 const copy = document.querySelector('#copy')
+const copyLatest = document.querySelector('#copyLatest')
 const copyLabel = copy.querySelector('span')
 const messages = {
   idle: label('Ready to record', 'Listo para grabar'),
@@ -17,6 +18,8 @@ const messages = {
   recording: label('Recording…', 'Grabando…'),
   cancelled: label('Recording cancelled', 'Grabación cancelada'),
   transcribing: label('Transcribing…', 'Transcribiendo…'),
+  sent: label('Dictation sent', 'Dictado enviado'),
+  manual: label('Insertion not confirmed', 'Inserción sin confirmar'),
   empty: label('No speech detected. Try again.', 'No se detectó voz. Vuelve a intentarlo.'),
   setup: label('Missing engine or model. Run “npm run setup”.',
     'Falta el motor o el modelo. Ejecuta «npm run setup».'),
@@ -26,6 +29,7 @@ const messages = {
     'Falló la transcripción. Repara el motor con «npm run setup».')
 }
 let copyTimer
+let latest = ''
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
 transcript.placeholder = label('Your transcript will appear here…', 'Tu transcripción aparecerá aquí…')
@@ -35,36 +39,54 @@ function updateCopy() {
   clearTimeout(copyTimer)
   copy.disabled = !transcript.value.trim()
   copyLabel.textContent = label('Copy', 'Copiar')
+  copyLatest.textContent = label('Copy latest dictation', 'Copiar último dictado')
 }
 
-transcript.addEventListener('input', updateCopy)
-copy.addEventListener('click', async () => {
-  clearTimeout(copyTimer)
-  try {
-    await window.dictation.copy(transcript.value)
-    copyLabel.textContent = label('Copied', 'Copiado')
-  } catch {
-    copyLabel.textContent = label('Copy failed', 'Error al copiar')
+transcript.addEventListener('input', () => {
+  latest = ''
+  if (!copyLatest.hidden) {
+    copyLatest.hidden = true
+    statusLine.classList.remove('error')
+    statusLine.textContent = messages.idle
+    shortcutHint.hidden = !shortcutHint.childElementCount
   }
-  copyTimer = setTimeout(updateCopy, 1800)
+  updateCopy()
 })
 
-function render(phase, { text, error, cancelled } = {}) {
+async function copyText(text, buttonLabel) {
+  updateCopy()
+  try {
+    await window.dictation.copy(text)
+    buttonLabel.textContent = label('Copied', 'Copiado')
+  } catch {
+    buttonLabel.textContent = label('Copy failed', 'Error al copiar')
+  }
+  copyTimer = setTimeout(updateCopy, 1800)
+}
+copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
+copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
+
+function render(phase, { text, error, cancelled, delivery } = {}) {
   const active = phase === 'recording'
   record.disabled = phase !== 'idle' && !active
   record.classList.toggle('recording', active)
   caption.textContent = active ? label('Stop', 'Detener') : label('Record', 'Grabar')
-  statusLine.classList.toggle('error', Boolean(error))
-  statusLine.textContent = cancelled ? messages.cancelled : messages[error || phase]
-  shortcutHint.hidden = !shortcutHint.childElementCount || record.disabled || Boolean(error)
-  window.dictation.indicate(error ? 'error' : phase, statusLine.textContent)
+  const manual = delivery === 'manual'
+  statusLine.classList.toggle('error', Boolean(error) || manual)
+  statusLine.textContent = cancelled ? messages.cancelled : messages[error || delivery || phase]
+  const notice = manual ? label('Open SpeechToText to copy the dictation.',
+    'Abre SpeechToText para copiar el dictado.') : statusLine.textContent
+  window.dictation.indicate(error || manual ? 'error' : phase, notice)
 
   if (text) {
+    latest = delivery ? text : ''
     const separator = transcript.value && !transcript.value.endsWith('\n') ? '\n' : ''
     transcript.value += separator + text
     transcript.scrollTop = transcript.scrollHeight
     updateCopy()
   }
+  copyLatest.hidden = !latest || phase !== 'idle' || Boolean(error)
+  shortcutHint.hidden = !shortcutHint.childElementCount || !copyLatest.hidden || record.disabled || Boolean(error)
 }
 
 const recording = createRecording(window.dictation, render)

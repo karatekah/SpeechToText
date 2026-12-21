@@ -97,6 +97,16 @@ button svg {
 }
 #status { margin: 0; }
 #status.error { color: var(--red); }
+#copyLatest[hidden] { display: none; }
+#copyLatest {
+  padding: 1px 3px;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#copyLatest:hover { color: #3122a1; }
 #shortcut { font-size: 12px; }
 kbd {
   display: inline-block;

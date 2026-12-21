@@ -19,8 +19,9 @@ class WindowsInputTests
     [STAThread]
     static void Main()
     {
-        using (var form = new Form { Text = "SpeechToText input test" })
+        using (var form = new Form { Text = "SpeechToText input test · Keep this window focused" })
         {
+            form.Width = 480;
             var field = new TextBox { Dock = DockStyle.Top, Text = "antes [selección] después" };
             var editor = new System.Windows.Controls.TextBox();
             form.Controls.Add(new System.Windows.Forms.Integration.ElementHost {
@@ -30,10 +31,10 @@ class WindowsInputTests
             form.Shown += async delegate {
                 try
                 {
-                    form.Activate();
-                    field.Focus();
                     await Task.Delay(150);
-                    Check(field.Focused && Form.ActiveForm == form, "test window owns the keyboard");
+                    form.Activate();
+                    for (int i = 0; Form.ActiveForm != form && i < 50; i++) await Task.Delay(100);
+                    Check(Form.ActiveForm == form && field.Focus(), "test window owns the keyboard");
                     var window = form.Handle;
                     uint clipboard = GetClipboardSequenceNumber();
                     var pid = Process.GetCurrentProcess().Id;
@@ -54,16 +55,23 @@ class WindowsInputTests
                           field.Text == "antes ¡Buenos días! después ¿Qué tal?",
                           "a second dictation inserts only the latest phrase");
                     Check(clipboard == GetClipboardSequenceNumber(), "native insertion preserves the clipboard");
+                    field.ReadOnly = true;
+                    Check(!await Task.Run(() => next.Insert("blocked")), "rejects a read-only destination");
+                    field.ReadOnly = false;
 
                     editor.Focus();
                     await Task.Delay(100);
                     var managed = await Task.Run(() => Target.Capture(0));
                     Check(managed != null && managed.Window == window, "captures a windowless text field");
+                    Check(!await Task.Run(() => next.Insert("blocked")), "rejects a different field in the same window");
                     clipboard = GetClipboardSequenceNumber();
                     Check(await Task.Run(() => managed.Insert("¡Año 2026!")), "sends Unicode text");
                     await Task.Delay(250);
                     Check(editor.Text == "¡Año 2026!", "the field receives the full phrase");
                     Check(clipboard == GetClipboardSequenceNumber(), "Unicode input preserves the clipboard");
+                    field.UseSystemPasswordChar = true;
+                    field.Focus();
+                    Check(await Task.Run(() => Target.Capture(0)) == null, "rejects password fields");
                 }
                 catch (Exception error)
                 {

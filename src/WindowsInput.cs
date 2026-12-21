@@ -51,6 +51,15 @@ sealed class Target
         this.field = field;
     }
 
+    static bool IsTextField(AutomationElement element, int pid)
+    {
+        if (element == null || element.Current.ProcessId != pid ||
+            !element.Current.HasKeyboardFocus || !element.Current.IsEnabled ||
+            element.Current.IsPassword) return false;
+        var type = element.Current.ControlType;
+        return type == ControlType.Edit || type == ControlType.Document;
+    }
+
     public static Target Capture(int ownProcess)
     {
         var window = GetForegroundWindow();
@@ -59,16 +68,23 @@ sealed class Target
             pid == ownProcess) return null;
 
         var field = AutomationElement.FocusedElement;
-        if (field == null || field.Current.ProcessId != pid || field.Current.IsPassword ||
-            !field.Current.HasKeyboardFocus || GetForegroundWindow() != window) return null;
+        if (!IsTextField(field, pid) || GetForegroundWindow() != window) return null;
         return new Target(window, pid, field);
+    }
+
+    bool StillFocused()
+    {
+        var current = AutomationElement.FocusedElement;
+        if (!IsTextField(current, ProcessId) || !Automation.Compare(field, current)) return false;
+        // Do not interrupt a mouse selection or a held keyboard shortcut.
+        foreach (int key in new[] { 1, 2, 16, 17, 18, 91, 92 })
+            if (GetAsyncKeyState(key) < 0) return false;
+        return GetForegroundWindow() == Window;
     }
 
     // Browser and WPF fields often share a window handle with the rest of the page.
     bool TypeText(AutomationElement current, string text)
     {
-        var type = current.Current.ControlType;
-        if (type != ControlType.Edit && type != ControlType.Document) return false;
         var readOnly = current.GetCurrentPropertyValue(ValuePattern.IsReadOnlyProperty, true);
         if (readOnly == AutomationElement.NotSupported)
         {
@@ -85,11 +101,7 @@ sealed class Target
             events[2*i] = new Input { Type = KEYBOARD, Scan = text[i], Flags = UNICODE };
             events[2*i+1] = new Input { Type = KEYBOARD, Scan = text[i], Flags = UNICODE | UP };
         }
-        if (!Automation.Compare(current, AutomationElement.FocusedElement)) return false;
-        // Never combine dictated characters with a held shortcut or a mouse selection.
-        foreach (int key in new[] { 1, 2, 16, 17, 18, 91, 92 })
-            if (GetAsyncKeyState(key) < 0) return false;
-        return GetForegroundWindow() == Window &&
+        return StillFocused() &&
             SendInput((uint)events.Length, events, Marshal.SizeOf(typeof(Input))) == events.Length;
     }
 
@@ -98,9 +110,7 @@ sealed class Target
         if (String.IsNullOrWhiteSpace(text) || GetForegroundWindow() != Window) return false;
         foreach (char ch in text) if (Char.IsControl(ch)) return false;
         var current = AutomationElement.FocusedElement;
-        if (current == null || !Automation.Compare(field, current) ||
-            current.Current.ProcessId != ProcessId || current.Current.IsPassword ||
-            !current.Current.IsEnabled || !current.Current.HasKeyboardFocus) return false;
+        if (current == null || !Automation.Compare(field, current)) return false;
 
         var handle = new IntPtr(current.Current.NativeWindowHandle);
         var name = new StringBuilder(128);
@@ -112,7 +122,7 @@ sealed class Target
         const int GWL_STYLE = -16, ES_PASSWORD = 0x20, ES_READONLY = 0x800;
         const uint GA_ROOT = 2, EM_REPLACESEL = 0xC2, SMTO_ABORTIFHUNG = 2;
         if ((GetWindowLong(handle, GWL_STYLE) & (ES_PASSWORD | ES_READONLY)) != 0 ||
-            GetAncestor(handle, GA_ROOT) != Window || GetForegroundWindow() != Window) return false;
+            GetAncestor(handle, GA_ROOT) != Window || !StillFocused()) return false;
 
         // Address this control directly, preserve undo and leave the clipboard untouched.
         IntPtr result;

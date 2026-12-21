@@ -35,8 +35,8 @@ export function createRecording(engine, onChange) {
     }
 
     try {
-      const text = await engine.transcribe(audio.getChannelData(0))
-      change('idle', text ? { text } : { error: 'empty' })
+      const result = await engine.transcribe(audio.getChannelData(0))
+      change('idle', result.text ? result : { error: 'empty' })
     } catch {
       change('idle', { error: 'engine' })
     }

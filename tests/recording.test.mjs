@@ -45,7 +45,7 @@ test('a toggle during startup or transcription cannot start another recording', 
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(track.readyState, 'ended')
   assert.deepEqual(events, ['starting', 'recording', 'transcribing'])
-  pending.resolve('Buenos días.')
+  pending.resolve({ text: 'Buenos días.' })
   assert.deepEqual(await done.promise, { text: 'Buenos días.' })
 })
 
@@ -85,4 +85,19 @@ test('cancel discards the audio and releases the microphone before the next take
   assert.equal(updates.at(-1).phase, 'recording')
   assert.equal(transcribed, false)
   recording.cancel()
+})
+
+test('a blocked insertion keeps the latest dictation available for manual copy', async () => {
+  microphone()
+  const done = Promise.withResolvers()
+  const result = { text: '¿Cómo estás?', delivery: 'manual' }
+  const recording = createRecording({
+    isReady: async () => true,
+    transcribe: async () => result
+  }, (phase, value) => {
+    if (phase === 'idle') done.resolve(value)
+  })
+  await recording.toggle()
+  recording.toggle()
+  assert.deepEqual(await done.promise, result)
 })

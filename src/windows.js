@@ -3,25 +3,33 @@ const path = require('node:path')
 const { createInterface } = require('node:readline')
 
 function openInput() {
-  const worker = spawn(path.join(__dirname, '..', '.local', 'windows-input.exe'),
-    [String(process.pid)], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
-  const lines = createInterface({ input: worker.stdout })
+  let worker
   let pending
-  let closed = false
 
   function close() {
-    if (closed) return
-    closed = true
+    const child = worker
+    worker = undefined
     pending?.(false)
-    if (worker.exitCode === null) worker.kill()
+    if (child?.exitCode === null) child.kill()
   }
-  worker.on('error', close)
-  worker.stdin.on('error', close)
-  worker.on('exit', close)
-  lines.on('line', line => pending?.(line === 'ready' || line === 'ok'))
+
+  function connect() {
+    const child = spawn(path.join(__dirname, '..', '.local', 'windows-input.exe'),
+      [String(process.pid)], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
+    worker = child
+    const disconnect = () => { if (child === worker) close() }
+    child.on('error', disconnect)
+    child.stdin.on('error', disconnect)
+    child.on('exit', disconnect)
+    const lines = createInterface({ input: child.stdout })
+    lines.on('error', disconnect)
+    lines.on('line', line => {
+      if (child === worker) pending?.(line === 'ready' || line === 'ok')
+    })
+  }
 
   function request(command) {
-    if (closed || pending) return Promise.resolve(false)
+    if (!worker || pending) return Promise.resolve(false)
     return new Promise(resolve => {
       const timer = setTimeout(close, 2000)
       pending = result => {
@@ -33,10 +41,15 @@ function openInput() {
     })
   }
 
+  connect()
   return {
-    capture: () => request('capture'),
+    capture() {
+      // Only a new take can reconnect. Retrying an insertion could duplicate the text.
+      if (!worker) connect()
+      return request('capture')
+    },
     insert: text => request('insert ' + Buffer.from(text).toString('base64')),
-    clear: () => { if (!closed) worker.stdin.write('clear\n') },
+    clear: () => worker?.stdin.write('clear\n'),
     close
   }
 }

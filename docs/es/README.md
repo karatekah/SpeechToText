@@ -8,9 +8,9 @@
 
 **Dicta en español, incluso sin internet.**
 
-Inicia el dictado desde cualquier aplicación con **Ctrl + Mayús + Espacio**. Edita el texto en SpeechToText y cópialo cuando quieras.
+Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-[![Versión 0.0.2](https://img.shields.io/badge/versión-0.0.2-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#procesamiento-local)
+[![Versión 0.0.3](https://img.shields.io/badge/versión-0.0.3-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#procesamiento-local)
 
 [Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
 
@@ -34,20 +34,22 @@ La primera instalación requiere internet para descargar Electron, la versión p
 
 ## Primer dictado
 
-1. Deja SpeechToText abierto o minimizado. Pulsa **Ctrl + Mayús + Espacio** o selecciona **Grabar**.
-2. Empieza a hablar en español cuando aparezca el contador flotante. Repite el atajo o pulsa **Detener**.
-3. Si usaste el atajo en un campo de texto compatible de Windows, mantenlo activo. La frase nueva sustituye la selección o se inserta en el cursor.
-4. Abre SpeechToText para revisar el texto. Cada dictado comienza en una línea nueva y conserva tus cambios. **Copiar** copia todo el contenido del editor.
+1. Deja SpeechToText abierto o minimizado. Coloca el cursor en un campo de texto compatible de otra aplicación.
+2. Pulsa **Ctrl + Mayús + Espacio**. Empieza a hablar en español cuando aparezca el contador flotante.
+3. Repite el atajo y mantén activo el mismo campo. La frase nueva sustituye la selección o se inserta en el cursor.
+4. Revisa los dictados en SpeechToText. Cada uno comienza en una línea nueva y conserva los cambios anteriores.
 
 <p align="center">
   <img src="../assets/recording-es.png" width="304" alt="Contador flotante de la grabación y botón Cancelar" />
 </p>
 
-Para descartar la toma, pulsa **Cancelar** en el indicador o **Esc** con la ventana de SpeechToText activa. El micrófono se detiene y el texto anterior se conserva.
+Para cancelar, pulsa **Cancelar** en el indicador o **Esc** en SpeechToText. Para dictar solo en el editor, inicia con **Grabar** o usa el atajo con la ventana de SpeechToText activa.
 
 <p align="center">
   <img src="../assets/dictation-es.png" width="460" alt="SpeechToText con una transcripción lista para editar y copiar" />
 </p>
+
+Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritura, SpeechToText conserva el texto. Antes de editarlo, pulsa **Copiar último dictado** para recuperar solo la frase nueva. **Copiar** siempre copia todo el editor. Revisa el destino antes de pegar porque algunas aplicaciones ignoran la entrada automática.
 
 Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. El reconocimiento de voz funciona en español en ambos casos.
 
@@ -57,7 +59,7 @@ Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js
 
 La aplicación no guarda grabaciones ni historial. **Guarda el texto que necesites antes de cerrar la ventana.**
 
-La inserción automática usa el control de edición de Windows o la entrada de teclado Unicode en campos compatibles, incluidos los de navegadores. Conserva el portapapeles incluso si copias algo durante la transcripción. Solo el botón **Copiar** reemplaza su contenido.
+El componente de Windows verifica la ventana y el campo activos. Usa el control de edición nativo o la entrada de teclado Unicode y conserva el portapapeles incluso si copias algo durante la transcripción. Solo los botones de copia modifican el portapapeles. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
 
 - **¿Falta el motor o el modelo?** Vuelve a ejecutar `npm run setup`. [El script](../../scripts/setup.js) verifica ambas descargas con SHA-256 y reutiliza los archivos válidos de `.local/`.
 - **¿No funciona el micrófono?** Revisa la entrada predeterminada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.
@@ -65,8 +67,8 @@ La inserción automática usa el control de edición de Windows o la entrada de 
 
 ## Pruebas
 
-En Windows, `npm start` compila el componente de entrada en `.local/` con el compilador de .NET Framework incluido en Windows 11. Ejecuta `npm run test:windows` con el escritorio desbloqueado para comprobar cómo identifica la ventana activa. Mantén activa la ventana de prueba hasta que se cierre.
+En Windows, `npm start` compila el componente de entrada con el compilador de .NET Framework incluido en Windows 11. Ejecuta `npm run test:windows` con el escritorio desbloqueado. Mantén activa la ventana de prueba mientras comprueba el reemplazo de texto, la entrada Unicode, los cambios de foco y el portapapeles.
 
-Ejecuta `npm test` después de la instalación. Las pruebas cubren pulsaciones repetidas, desconexión del micrófono, falta del modelo, audio vacío y silencio. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
+Ejecuta `npm test` después de la instalación. Las pruebas cubren grabación, cancelación, falta del modelo, silencio, cambios de destino y recuperación manual. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
 
-Para probar el atajo global, minimiza SpeechToText y abre el Bloc de notas. Inicia y detén un dictado con **Ctrl + Mayús + Espacio**. El Bloc de notas debe seguir activo y el texto debe aparecer en SpeechToText. Cancela una segunda grabación y comprueba que se conserva la primera transcripción.
+Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde SpeechToText.
