@@ -36,8 +36,8 @@ La primera instalación requiere internet para descargar Electron, la versión p
 
 1. Deja SpeechToText abierto o minimizado. Pulsa **Ctrl + Mayús + Espacio** o selecciona **Grabar**.
 2. Empieza a hablar en español cuando aparezca el contador flotante. Repite el atajo o pulsa **Detener**.
-3. Abre SpeechToText para revisar el texto. Cada dictado comienza en una línea nueva y conserva tus cambios.
-4. Pulsa **Copiar** y pega el texto en la aplicación que prefieras.
+3. Si usaste el atajo en un campo de texto compatible de Windows, mantenlo activo. La frase nueva sustituye la selección o se inserta en el cursor.
+4. Abre SpeechToText para revisar el texto. Cada dictado comienza en una línea nueva y conserva tus cambios. **Copiar** copia todo el contenido del editor.
 
 <p align="center">
   <img src="../assets/recording-es.png" width="304" alt="Contador flotante de la grabación y botón Cancelar" />

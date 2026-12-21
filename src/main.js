@@ -46,7 +46,12 @@ app.whenReady().then(async () => {
   let idle = true
   let target
   page.ipc.handle('dictation:ready', isReady)
-  page.ipc.handle('dictation:transcribe', (_, samples) => transcribe(samples))
+  page.ipc.handle('dictation:transcribe', async (_, samples) => {
+    const destination = target
+    const text = await transcribe(samples)
+    if (text && await destination && target === destination) await input.insert(text)
+    return text
+  })
   page.ipc.handle('dictation:copy', (_, text) => {
     if (typeof text !== 'string') throw new TypeError('Expected plain text')
     clipboard.writeText(text)

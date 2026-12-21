@@ -36,8 +36,8 @@ The first setup needs internet access. It downloads Electron, the CPU build of [
 
 1. Leave SpeechToText open or minimized. Press **Ctrl + Shift + Space** or select **Record**.
 2. Start speaking in Spanish when the floating timer appears. Press the shortcut again or select **Stop**.
-3. Open SpeechToText to review the transcript. Each new dictation starts on a new line and keeps your edits.
-4. Select **Copy** and paste the text into the app of your choice.
+3. If you started with the shortcut in a supported Windows text box, leave it focused. The new phrase replaces the selection or goes at the cursor.
+4. Open SpeechToText to review the transcript. Each dictation starts on a new line and keeps your edits. **Copy** copies the entire editor.
 
 <p align="center">
   <img src="docs/assets/recording.png" width="304" alt="Floating recording timer and Cancel button" />

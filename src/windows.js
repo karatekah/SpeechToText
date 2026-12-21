@@ -18,7 +18,7 @@ function openInput() {
   worker.on('error', close)
   worker.stdin.on('error', close)
   worker.on('exit', close)
-  lines.on('line', line => pending?.(line === 'ready'))
+  lines.on('line', line => pending?.(line === 'ready' || line === 'ok'))
 
   function request(command) {
     if (closed || pending) return Promise.resolve(false)
@@ -35,6 +35,7 @@ function openInput() {
 
   return {
     capture: () => request('capture'),
+    insert: text => request('insert ' + Buffer.from(text).toString('base64')),
     clear: () => { if (!closed) worker.stdin.write('clear\n') },
     close
   }
