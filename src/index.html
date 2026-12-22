@@ -53,6 +53,19 @@
     <main id="settings" hidden aria-labelledby="settingsTitle">
       <h1 id="settingsTitle"></h1>
       <div class="options">
+        <div class="field">
+          <label for="modifiers" id="shortcutLabel"></label>
+          <div class="combination">
+            <select id="modifiers"></select>
+            <span aria-hidden="true">+</span>
+            <select id="key"></select>
+            <button type="button" id="resetShortcut">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
         <label class="option">
           <span>
             <strong id="autoInsertTitle"></strong>

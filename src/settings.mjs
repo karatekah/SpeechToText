@@ -1,4 +1,4 @@
-export function createSettings(label) {
+export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
   const panel = document.querySelector('#settings')
   const open = document.querySelector('#openSettings')
@@ -6,6 +6,11 @@ export function createSettings(label) {
   const save = document.querySelector('#saveSettings')
   const error = document.querySelector('#settingsError')
   const autoInsert = document.querySelector('#autoInsert')
+  const modifiers = document.querySelector('#modifiers')
+  const key = document.querySelector('#key')
+  const reset = document.querySelector('#resetShortcut')
+  const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
+  const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
   let preferences
   let busy = false
 
@@ -14,12 +19,27 @@ export function createSettings(label) {
   open.setAttribute('aria-label', title)
   open.querySelector('span').textContent = title
   document.querySelector('#settingsTitle').textContent = title
+  document.querySelector('#shortcutLabel').textContent = label('Dictation shortcut', 'Atajo de dictado')
+  key.setAttribute('aria-label', label('Shortcut key', 'Tecla del atajo'))
+  reset.title = label('Restore default shortcut', 'Restablecer atajo predeterminado')
+  reset.setAttribute('aria-label', reset.title)
   document.querySelector('#autoInsertTitle').textContent = label('Automatic insertion', 'Escritura automática')
   document.querySelector('#autoInsertHelp').textContent = label(
     'Insert dictation in the active field when using the shortcut.',
     'Insertar el dictado en el campo activo al usar el atajo.')
   cancel.textContent = label('Cancel', 'Cancelar')
   save.textContent = label('Save', 'Guardar')
+
+  function selectShortcut(value) {
+    error.textContent = ''
+    const parts = value.split('+')
+    key.value = parts.pop() || 'Space'
+    modifiers.value = parts.join('+')
+    key.disabled = !modifiers.value
+  }
+  modifiers.addEventListener('change', () => { key.disabled = !modifiers.value })
+  reset.addEventListener('click', () => selectShortcut('Control+Shift+Space'))
+  panel.addEventListener('change', () => { error.textContent = '' })
 
   function close() {
     panel.hidden = true
@@ -28,11 +48,11 @@ export function createSettings(label) {
   }
 
   open.addEventListener('click', () => {
+    selectShortcut(preferences.shortcut)
     autoInsert.checked = preferences.autoInsert
-    error.textContent = ''
     editor.hidden = open.hidden = true
     panel.hidden = false
-    autoInsert.focus()
+    modifiers.focus()
   })
   cancel.addEventListener('click', close)
   panel.addEventListener('keydown', event => {
@@ -41,7 +61,15 @@ export function createSettings(label) {
   save.addEventListener('click', async () => {
     save.disabled = true
     try {
-      preferences = await window.dictation.saveSettings({ autoInsert: autoInsert.checked })
+      const shortcut = modifiers.value ? modifiers.value + '+' + key.value : ''
+      const saved = await window.dictation.saveSettings({ shortcut, autoInsert: autoInsert.checked })
+      if (!saved) {
+        error.textContent = label('Shortcut unavailable. Choose another combination.',
+          'Atajo no disponible. Elige otra combinación.')
+        return
+      }
+      preferences = saved
+      onShortcut(saved, keyNames(saved.shortcut))
       close()
     } catch {
       error.textContent = label('Could not save settings. Try again.', 'No se pudieron guardar los ajustes. Inténtalo de nuevo.')
@@ -51,7 +79,11 @@ export function createSettings(label) {
   })
 
   window.dictation.getSettings().then(values => {
+    for (const combo of values.modifiers) modifiers.add(new Option(keyNames(combo).join(' + '), combo))
+    modifiers.add(new Option(label('Disabled', 'Sin atajo'), ''))
+    for (const code of values.keys) key.add(new Option(names[code] || code, code))
     preferences = values
+    onShortcut(values, keyNames(values.shortcut))
     open.disabled = busy
   })
   return {

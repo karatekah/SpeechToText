@@ -57,6 +57,8 @@ The controls follow the system language on Spanish systems and default to Englis
 
 Open **Settings** between recordings. Turn off **Automatic insertion** to keep shortcut dictation in the editor. **Save** applies your changes immediately. **Cancel** or **Esc** discards them. Preferences stay in your local Windows profile.
 
+Use **Dictation shortcut** to choose a new combination or disable the shortcut. The reset arrow restores **Ctrl + Shift + Space**. If Windows rejects a new shortcut, your previous settings stay in effect.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.
@@ -67,7 +69,7 @@ The Windows helper checks the foreground window and focused field. It uses the n
 
 - **Missing model or engine?** Run `npm run setup` again. [Setup](scripts/setup.js) verifies both downloads against pinned SHA-256 hashes and reuses valid files in `.local/`.
 - **Microphone unavailable?** Check the default input and enable microphone access for desktop apps in Windows privacy settings.
-- **Shortcut unavailable?** Use **Record** and **Stop**. To enable the shortcut, free it in the other app and restart SpeechToText.
+- **Shortcut unavailable?** Use **Record** and **Stop**. Choose a different shortcut or release it in the other app and press **Save** in Settings to try again.
 
 ## Tests
 

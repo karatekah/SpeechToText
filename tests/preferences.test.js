@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
-const { readPreferences, savePreferences } = require('../src/preferences')
+const { readPreferences, savePreferences, openSettings } = require('../src/preferences')
 
 function profile(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'speech-to-text-'))
@@ -28,4 +28,60 @@ test('unreadable or invalid preferences keep dictation local until repaired', t 
   }
   savePreferences(file, { autoInsert: true })
   assert.equal(readPreferences(file).autoInsert, true)
+})
+
+function keyboard() {
+  const active = new Set()
+  return {
+    active,
+    register(key) {
+      if (active.has(key)) return false
+      active.add(key)
+      return true
+    },
+    unregister(key) { active.delete(key) }
+  }
+}
+
+test('a new global shortcut replaces the old one and survives restart', t => {
+  const file = profile(t)
+  const keys = keyboard()
+  const settings = openSettings(file, keys, () => {})
+  assert.deepEqual([...keys.active], ['Control+Shift+Space'])
+  settings.save({ autoInsert: true, shortcut: 'Control+Alt+D' })
+  assert.deepEqual([...keys.active], ['Control+Alt+D'])
+  const next = keyboard()
+  openSettings(file, next, () => {})
+  assert.deepEqual([...next.active], ['Control+Alt+D'])
+})
+
+test('a conflict or failed save leaves the previous binding and preferences intact', t => {
+  const file = profile(t)
+  const keys = keyboard()
+  const settings = openSettings(file, keys, () => {})
+  keys.register('Control+Alt+F8')
+  const initial = settings.get()
+  assert.equal(settings.save({ shortcut: 'Control+Alt+F8', autoInsert: false }), null)
+  assert.deepEqual(settings.get(), initial)
+  assert.equal(readPreferences(file).autoInsert, true)
+  fs.mkdirSync(file + '.tmp')
+  assert.throws(() => settings.save({ shortcut: 'Alt+Shift+9' }))
+  assert.deepEqual(settings.get(), initial)
+  assert.deepEqual([...keys.active], ['Control+Shift+Space', 'Control+Alt+F8'])
+})
+
+test('saving retries an unavailable shortcut and disabling it releases the keys', t => {
+  const file = profile(t)
+  const keys = keyboard()
+  keys.register('Control+Shift+Space')
+  const settings = openSettings(file, keys, () => {})
+  assert.equal(settings.get().registered, false)
+  const changed = settings.save({ ...settings.get(), autoInsert: false })
+  assert.equal(changed.autoInsert, false)
+  assert.equal(changed.registered, false)
+  keys.unregister('Control+Shift+Space')
+  assert.equal(settings.save(changed).registered, true)
+  settings.save({ ...changed, shortcut: '' })
+  assert.equal(keys.active.size, 0)
+  assert.equal(readPreferences(file).shortcut, '')
 })

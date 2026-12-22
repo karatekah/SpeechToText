@@ -31,7 +31,7 @@ const messages = {
 }
 let copyTimer
 let latest = ''
-const settings = createSettings(label)
+const settings = createSettings(label, updateShortcut)
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
 transcript.placeholder = label('Your transcript will appear here…', 'Tu transcripción aparecerá aquí…')
@@ -96,14 +96,17 @@ const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
 window.dictation.onToggle(recording.toggle)
 window.dictation.onCancel(recording.cancel)
-window.dictation.onShortcut(({ shortcut, registered }) => {
-  const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
-  const keys = shortcut.split('+').map(key => names[key] || key)
-  if (!registered) {
-    messages.idle = keys.join(' + ') + label(' unavailable. Use Record.', ' no disponible. Usa Grabar.')
-    statusLine.textContent = messages.idle
-    return
-  }
+function updateShortcut({ shortcut, registered }, keys) {
+  const wasIdle = statusLine.textContent === messages.idle
+  const unavailable = shortcut && !registered
+  messages.idle = unavailable
+    ? keys.join(' + ') + label(' unavailable. Use Record.', ' no disponible. Usa Grabar.')
+    : label('Ready to record', 'Listo para grabar')
+  if (wasIdle || (unavailable && copyLatest.hidden)) statusLine.textContent = messages.idle
+  shortcutHint.replaceChildren()
+  shortcutHint.hidden = !registered || !copyLatest.hidden || statusLine.classList.contains('error')
+  record.removeAttribute('aria-keyshortcuts')
+  if (!registered) return
   record.setAttribute('aria-keyshortcuts', shortcut)
   for (const key of keys) {
     const kbd = document.createElement('kbd')
@@ -111,8 +114,7 @@ window.dictation.onShortcut(({ shortcut, registered }) => {
     if (shortcutHint.childElementCount) shortcutHint.append(' + ')
     shortcutHint.append(kbd)
   }
-  shortcutHint.hidden = false
-})
+}
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.isComposing) recording.cancel()
 })

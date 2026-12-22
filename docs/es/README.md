@@ -57,6 +57,8 @@ Los controles aparecen en español si el sistema está en español. En otros idi
 
 Abre **Ajustes** entre grabaciones. Desactiva **Escritura automática** para que el dictado con el atajo quede solo en el editor. **Guardar** aplica los cambios de inmediato. **Cancelar** o **Esc** los descarta. Las preferencias quedan en tu perfil local de Windows.
 
+En **Atajo de dictado** elige otra combinación o desactiva el atajo. La flecha de restablecimiento recupera **Ctrl + Mayús + Espacio**. Si Windows rechaza el nuevo atajo, se mantienen tus ajustes anteriores.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.
@@ -67,7 +69,7 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 - **¿Falta el motor o el modelo?** Vuelve a ejecutar `npm run setup`. [El script](../../scripts/setup.js) verifica ambas descargas con SHA-256 y reutiliza los archivos válidos de `.local/`.
 - **¿No funciona el micrófono?** Revisa la entrada predeterminada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.
-- **¿Atajo no disponible?** Usa **Grabar** y **Detener**. Para activar el atajo, libera la combinación en la otra aplicación y reinicia SpeechToText.
+- **¿Atajo no disponible?** Usa **Grabar** y **Detener**. Elige otro atajo o libera la combinación en la otra aplicación y pulsa **Guardar** en Ajustes para volver a intentarlo.
 
 ## Pruebas
 

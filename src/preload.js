@@ -8,6 +8,5 @@ contextBridge.exposeInMainWorld('dictation', {
   indicate: (phase, message) => ipcRenderer.send('indicator:update', phase, message),
   onCancel: callback => ipcRenderer.on('dictation:cancel', () => callback()),
   onToggle: callback => ipcRenderer.on('dictation:toggle', () => callback()),
-  onShortcut: callback => ipcRenderer.on('dictation:shortcut', (_, info) => callback(info)),
   copy: text => ipcRenderer.invoke('dictation:copy', text)
 })

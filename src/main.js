@@ -3,9 +3,7 @@ const path = require('node:path')
 const { isReady, transcribe } = require('./transcriber')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
-const { readPreferences, savePreferences } = require('./preferences')
-
-const shortcut = 'Control+Shift+Space'
+const { openSettings, modifiers, keys } = require('./preferences')
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
@@ -47,12 +45,6 @@ app.whenReady().then(async () => {
   const input = openInput()
   const dictation = createDictation(input, transcribe)
   const preferencesFile = path.join(app.getPath('userData'), 'preferences.json')
-  let preferences = readPreferences(preferencesFile)
-  page.ipc.handle('settings:get', () => preferences)
-  page.ipc.handle('settings:save', (_, values) => {
-    preferences = savePreferences(preferencesFile, values)
-    return preferences
-  })
   page.ipc.handle('dictation:ready', () => {
     dictation.start(false)
     return isReady()
@@ -93,12 +85,13 @@ app.whenReady().then(async () => {
   })
 
   await indicator.loadFile(path.join(__dirname, 'indicator.html'))
-  const registered = globalShortcut.register(shortcut, () => {
+  const settings = openSettings(preferencesFile, globalShortcut, () => {
     if (page.isDestroyed() || page.isLoading()) return
-    dictation.start(preferences.autoInsert && !window.isFocused())
+    dictation.start(settings.get().autoInsert && !window.isFocused())
     page.send('dictation:toggle')
   })
-  page.on('did-finish-load', () => page.send('dictation:shortcut', { shortcut, registered }))
+  page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys }))
+  page.ipc.handle('settings:save', (_, values) => settings.save(values))
   window.loadFile(path.join(__dirname, 'index.html'))
 })
 
