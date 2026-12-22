@@ -4,14 +4,19 @@ const { isReady, transcribe } = require('./transcriber')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
 const { openSettings, modifiers, keys } = require('./preferences')
+const { attachTray } = require('./tray')
 
-app.whenReady().then(async () => {
+if (app.requestSingleInstanceLock()) app.whenReady().then(start)
+else app.quit()
+
+async function start() {
   Menu.setApplicationMenu(null)
   const window = new BrowserWindow({
     width: 480,
     height: 456,
     minWidth: 360,
     minHeight: 384,
+    icon: path.join(__dirname, 'tray.png'),
     backgroundColor: '#f7f8fc',
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#f7f8fc', symbolColor: '#22243b', height: 46 },
@@ -86,14 +91,20 @@ app.whenReady().then(async () => {
     dictation.start(settings.get().autoInsert && !window.isFocused())
     page.send('dictation:toggle')
   })
+  const setTray = attachTray(window)
+  setTray(settings.get().closeToTray)
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys }))
-  page.ipc.handle('settings:save', (_, values) => settings.save(values))
+  page.ipc.handle('settings:save', (_, values) => {
+    const saved = settings.save(values)
+    if (saved) setTray(saved.closeToTray)
+    return saved
+  })
   page.ipc.handle('dictation:prepare', () => {
     dictation.start(false)
     return { ready: isReady(), microphoneId: settings.get().microphoneId }
   })
   window.loadFile(path.join(__dirname, 'index.html'))
-})
+}
 
 app.on('window-all-closed', () => app.quit())
 app.on('will-quit', () => globalShortcut.unregisterAll())

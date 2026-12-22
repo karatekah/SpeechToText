@@ -1,7 +1,7 @@
 {
   "name": "speech-to-text",
   "productName": "SpeechToText",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "main": "src/main.js",
   "scripts": {
@@ -9,6 +9,7 @@
     "prestart": "node scripts/build-input.js",
     "start": "electron .",
     "test": "node --test",
+    "test:desktop": "node scripts/build-input.js && electron scripts/check-desktop.js",
     "test:windows": "node scripts/build-input.js --test"
   },
   "devDependencies": {

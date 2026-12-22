@@ -13,8 +13,9 @@ const transcript = document.querySelector('#transcript')
 const copy = document.querySelector('#copy')
 const copyLatest = document.querySelector('#copyLatest')
 const copyLabel = copy.querySelector('span')
+const readyMessage = label('Ready to record', 'Listo para grabar')
 const messages = {
-  idle: label('Ready to record', 'Listo para grabar'),
+  idle: readyMessage,
   starting: label('Opening microphone…', 'Abriendo micrófono…'),
   recording: label('Recording…', 'Grabando…'),
   cancelled: label('Recording cancelled', 'Grabación cancelada'),
@@ -98,13 +99,16 @@ const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
 window.dictation.onToggle(recording.toggle)
 window.dictation.onCancel(recording.cancel)
+
 function updateShortcut({ shortcut, registered }, keys) {
-  const wasIdle = statusLine.textContent === messages.idle
-  const unavailable = shortcut && !registered
-  messages.idle = unavailable
+  messages.idle = shortcut && !registered
     ? keys.join(' + ') + label(' unavailable. Use Record.', ' no disponible. Usa Grabar.')
-    : label('Ready to record', 'Listo para grabar')
-  if (wasIdle || (unavailable && copyLatest.hidden)) statusLine.textContent = messages.idle
+    : readyMessage
+  // A settings change can resolve an input error, but must preserve manual recovery.
+  if (copyLatest.hidden && !record.disabled && !record.classList.contains('recording')) {
+    statusLine.textContent = messages.idle
+    statusLine.classList.remove('error')
+  }
   shortcutHint.replaceChildren()
   shortcutHint.hidden = !registered || !copyLatest.hidden || statusLine.classList.contains('error')
   record.removeAttribute('aria-keyshortcuts')
@@ -117,6 +121,7 @@ function updateShortcut({ shortcut, registered }, keys) {
     shortcutHint.append(kbd)
   }
 }
+
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.isComposing) recording.cancel()
 })

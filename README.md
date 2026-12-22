@@ -10,9 +10,9 @@
 
 Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-[![Version 0.0.3](https://img.shields.io/badge/version-0.0.3-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#local-processing)
+[![Version 0.0.4](https://img.shields.io/badge/version-0.0.4-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#local-processing)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
 
 </div>
 
@@ -61,11 +61,17 @@ Use **Dictation shortcut** to choose a new combination or disable the shortcut. 
 
 **Microphone** follows the Windows default unless you select a specific input. If you unplug that microphone, reconnect it or choose another one before recording. Opening Settings lists inputs without recording.
 
+Enable **Close to system tray** to keep your draft and shortcut available when you close the window. Click the tray icon to reopen it. Right-click the icon and choose **Quit** to exit. By default closing the window exits the app.
+
+<p align="center">
+  <img src="docs/assets/settings.png" width="460" alt="Dictation shortcut, microphone, automatic insertion and system tray settings" />
+</p>
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.
 
-The app saves no recordings or transcript history. **Keep any text you need before closing the window.**
+The app saves no recordings or transcript history. **Copy any text you need before quitting.**
 
 The Windows helper checks the foreground window and focused field. It uses the native edit control or Unicode keyboard input, leaving the clipboard untouched even if you copy something during transcription. Only the copy buttons write to the clipboard. Password fields, read-only controls and apps that do not expose an editable field are excluded.
 
@@ -77,6 +83,8 @@ The Windows helper checks the foreground window and focused field. It uses the n
 
 On Windows, `npm start` builds the local input helper with the .NET Framework compiler included in Windows 11. Run `npm run test:windows` on an unlocked desktop. Leave the test window focused while it checks selection replacement, Unicode input, focus changes and clipboard preservation.
 
-Run `npm test` after setup. It covers recording, cancellation, missing models, silence, destination changes and manual recovery. With a Spanish Windows speech synthesis voice installed, it also transcribes a generated sentence through the real engine without opening the microphone.
+Run `npm test` after setup. It covers local preferences, shortcut conflicts, microphone selection, recording, cancellation, missing models, silence, destination changes and manual recovery. With a Spanish Windows speech synthesis voice installed, it also transcribes a generated sentence through the real engine without opening the microphone.
+
+Run `npm run test:desktop` to check settings, tray behavior and cancellation in Electron. It uses a separate profile and simulated microphones.
 
 For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from SpeechToText instead.

@@ -8,6 +8,7 @@ const shortcuts = new Set(modifiers.flatMap(combo => keys.map(key => combo + '+'
 function preferences(values) {
   return {
     autoInsert: values?.autoInsert === true,
+    closeToTray: values?.closeToTray === true,
     microphoneId: typeof values?.microphoneId === 'string' && values.microphoneId.length <= 256
       ? values.microphoneId : '',
     shortcut: shortcuts.has(values?.shortcut) || values?.shortcut === '' ? values.shortcut : 'Control+Shift+Space'

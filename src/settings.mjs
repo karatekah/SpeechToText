@@ -6,6 +6,7 @@ export function createSettings(label, onShortcut) {
   const save = document.querySelector('#saveSettings')
   const error = document.querySelector('#settingsError')
   const autoInsert = document.querySelector('#autoInsert')
+  const closeToTray = document.querySelector('#closeToTray')
   const modifiers = document.querySelector('#modifiers')
   const key = document.querySelector('#key')
   const reset = document.querySelector('#resetShortcut')
@@ -27,8 +28,12 @@ export function createSettings(label, onShortcut) {
   document.querySelector('#microphoneLabel').textContent = label('Microphone', 'Micrófono')
   document.querySelector('#autoInsertTitle').textContent = label('Automatic insertion', 'Escritura automática')
   document.querySelector('#autoInsertHelp').textContent = label(
-    'Insert dictation in the active field when using the shortcut.',
-    'Insertar el dictado en el campo activo al usar el atajo.')
+    'The shortcut writes in the active field.',
+    'El atajo escribe en el campo activo.')
+  document.querySelector('#trayTitle').textContent = label('Close to system tray', 'Seguir en segundo plano')
+  document.querySelector('#trayHelp').textContent = label(
+    'Keep the app running when closed.',
+    'Al cerrar, la app va a la bandeja.')
   cancel.textContent = label('Cancel', 'Cancelar')
   save.textContent = label('Save', 'Guardar')
 
@@ -73,22 +78,27 @@ export function createSettings(label, onShortcut) {
   open.addEventListener('click', () => {
     selectShortcut(preferences.shortcut)
     autoInsert.checked = preferences.autoInsert
+    closeToTray.checked = preferences.closeToTray
     editor.hidden = open.hidden = true
     panel.hidden = false
+    panel.scrollTop = 0
     showInputs([], preferences.microphoneId)
     refreshInputs()
     modifiers.focus()
   })
   cancel.addEventListener('click', close)
-  panel.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.isComposing) close()
+  document.addEventListener('keydown', event => {
+    if (!panel.hidden && event.key === 'Escape' && !event.isComposing) close()
   })
   save.addEventListener('click', async () => {
     save.disabled = true
     try {
       const shortcut = modifiers.value ? modifiers.value + '+' + key.value : ''
       const saved = await window.dictation.saveSettings({
-        shortcut, autoInsert: autoInsert.checked, microphoneId: microphone.value
+        shortcut,
+        autoInsert: autoInsert.checked,
+        microphoneId: microphone.value,
+        closeToTray: closeToTray.checked
       })
       if (!saved) {
         error.textContent = label('Shortcut unavailable. Choose another combination.',
@@ -102,6 +112,7 @@ export function createSettings(label, onShortcut) {
       error.textContent = label('Could not save settings. Try again.', 'No se pudieron guardar los ajustes. Inténtalo de nuevo.')
     } finally {
       save.disabled = false
+      if (error.textContent) error.scrollIntoView({ block: 'nearest' })
     }
   })
 

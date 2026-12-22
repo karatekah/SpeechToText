@@ -10,9 +10,9 @@
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-[![Versión 0.0.3](https://img.shields.io/badge/versión-0.0.3-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#procesamiento-local)
+[![Versión 0.0.4](https://img.shields.io/badge/versión-0.0.4-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#procesamiento-local)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
 
 </div>
 
@@ -61,11 +61,17 @@ En **Atajo de dictado** elige otra combinación o desactiva el atajo. La flecha 
 
 **Micrófono** usa la entrada predeterminada de Windows hasta que elijas una específica. Si la desconectas, vuelve a conectarla o elige otra antes de grabar. Abrir Ajustes muestra la lista de entradas sin grabar audio.
 
+Activa **Seguir en segundo plano** para conservar el texto y el atajo al cerrar la ventana. Haz clic en el icono de la bandeja de Windows para volver a abrirla. Para salir, haz clic derecho en el icono y elige **Salir**. De forma predeterminada, cerrar la ventana cierra la aplicación.
+
+<p align="center">
+  <img src="../assets/settings-es.png" width="460" alt="Ajustes de atajo, micrófono, escritura automática y segundo plano" />
+</p>
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.
 
-La aplicación no guarda grabaciones ni historial. **Guarda el texto que necesites antes de cerrar la ventana.**
+La aplicación no guarda grabaciones ni historial. **Copia el texto que necesites antes de salir.**
 
 El componente de Windows verifica la ventana y el campo activos. Usa el control de edición nativo o la entrada de teclado Unicode y conserva el portapapeles incluso si copias algo durante la transcripción. Solo los botones de copia modifican el portapapeles. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
 
@@ -77,6 +83,8 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 En Windows, `npm start` compila el componente de entrada con el compilador de .NET Framework incluido en Windows 11. Ejecuta `npm run test:windows` con el escritorio desbloqueado. Mantén activa la ventana de prueba mientras comprueba el reemplazo de texto, la entrada Unicode, los cambios de foco y el portapapeles.
 
-Ejecuta `npm test` después de la instalación. Las pruebas cubren grabación, cancelación, falta del modelo, silencio, cambios de destino y recuperación manual. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
+Ejecuta `npm test` después de la instalación. Las pruebas cubren preferencias locales, conflictos de atajos, selección de micrófono, grabación, cancelación, falta del modelo, silencio, cambios de destino y recuperación manual. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
+
+Ejecuta `npm run test:desktop` para comprobar los ajustes, la bandeja y la cancelación en Electron. La prueba usa un perfil independiente y micrófonos simulados.
 
 Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde SpeechToText.

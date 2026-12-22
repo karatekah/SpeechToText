@@ -94,3 +94,13 @@ test('a microphone choice persists without storing its label', t => {
   assert.equal(readPreferences(file).microphoneId, 'usb-mic')
   assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /Private device/)
 })
+
+test('closing exits by default and only an explicit choice enables the tray', t => {
+  const file = profile(t)
+  const settings = openSettings(file, keyboard(), () => {})
+  assert.equal(settings.get().closeToTray, false)
+  settings.save({ ...settings.get(), closeToTray: true })
+  assert.equal(readPreferences(file).closeToTray, true)
+  settings.save({ ...settings.get(), closeToTray: 'false' })
+  assert.equal(readPreferences(file).closeToTray, false)
+})
