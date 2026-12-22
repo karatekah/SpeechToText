@@ -59,6 +59,8 @@ Abre **Ajustes** entre grabaciones. Desactiva **Escritura automática** para que
 
 En **Atajo de dictado** elige otra combinación o desactiva el atajo. La flecha de restablecimiento recupera **Ctrl + Mayús + Espacio**. Si Windows rechaza el nuevo atajo, se mantienen tus ajustes anteriores.
 
+**Micrófono** usa la entrada predeterminada de Windows hasta que elijas una específica. Si la desconectas, vuelve a conectarla o elige otra antes de grabar. Abrir Ajustes muestra la lista de entradas sin grabar audio.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.
@@ -68,7 +70,7 @@ La aplicación no guarda grabaciones ni historial. **Guarda el texto que necesit
 El componente de Windows verifica la ventana y el campo activos. Usa el control de edición nativo o la entrada de teclado Unicode y conserva el portapapeles incluso si copias algo durante la transcripción. Solo los botones de copia modifican el portapapeles. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
 
 - **¿Falta el motor o el modelo?** Vuelve a ejecutar `npm run setup`. [El script](../../scripts/setup.js) verifica ambas descargas con SHA-256 y reutiliza los archivos válidos de `.local/`.
-- **¿No funciona el micrófono?** Revisa la entrada predeterminada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.
+- **¿No funciona el micrófono?** Revisa la entrada seleccionada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.
 - **¿Atajo no disponible?** Usa **Grabar** y **Detener**. Elige otro atajo o libera la combinación en la otra aplicación y pulsa **Guardar** en Ajustes para volver a intentarlo.
 
 ## Pruebas

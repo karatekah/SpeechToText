@@ -26,6 +26,8 @@ const messages = {
     'Falta el motor o el modelo. Ejecuta «npm run setup».'),
   microphone: label('Check your microphone and its permissions.',
     'Revisa el micrófono y sus permisos.'),
+  missingInput: label('Microphone unavailable. Choose another in Settings.',
+    'Micrófono no disponible. Elige otro en Ajustes.'),
   engine: label('Transcription failed. Repair the engine with “npm run setup”.',
     'Falló la transcripción. Repara el motor con «npm run setup».')
 }

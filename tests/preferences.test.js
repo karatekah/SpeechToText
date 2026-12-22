@@ -85,3 +85,12 @@ test('saving retries an unavailable shortcut and disabling it releases the keys'
   assert.equal(keys.active.size, 0)
   assert.equal(readPreferences(file).shortcut, '')
 })
+
+test('a microphone choice persists without storing its label', t => {
+  const file = profile(t)
+  const settings = openSettings(file, keyboard(), () => {})
+  assert.equal(settings.get().microphoneId, '')
+  settings.save({ ...settings.get(), microphoneId: 'usb-mic', label: 'Private device' })
+  assert.equal(readPreferences(file).microphoneId, 'usb-mic')
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /Private device/)
+})

@@ -27,7 +27,7 @@ test('a toggle during startup or transcription cannot start another recording', 
   const done = Promise.withResolvers()
   const events = []
   const engine = {
-    isReady: async () => true,
+    prepare: async () => ({ ready: true }),
     transcribe: async audio => {
       assert.deepEqual(audio, samples)
       return pending.promise
@@ -53,7 +53,7 @@ test('a missing model or a disconnected microphone leaves the controls ready for
   const track = microphone()
   let ready = false
   const events = []
-  const recording = createRecording({ isReady: async () => ready }, (phase, { error }) => {
+  const recording = createRecording({ prepare: async () => ({ ready }) }, (phase, { error }) => {
     events.push(error || phase)
   })
   await recording.toggle()
@@ -70,7 +70,7 @@ test('cancel discards the audio and releases the microphone before the next take
   const track = microphone()
   let transcribed = false
   const engine = {
-    isReady: async () => true,
+    prepare: async () => ({ ready: true }),
     transcribe: async () => { transcribed = true }
   }
   const updates = []
@@ -92,7 +92,7 @@ test('a blocked insertion keeps the latest dictation available for manual copy',
   const done = Promise.withResolvers()
   const result = { text: '¿Cómo estás?', delivery: 'manual' }
   const recording = createRecording({
-    isReady: async () => true,
+    prepare: async () => ({ ready: true }),
     transcribe: async () => result
   }, (phase, value) => {
     if (phase === 'idle') done.resolve(value)
@@ -100,4 +100,45 @@ test('a blocked insertion keeps the latest dictation available for manual copy',
   await recording.toggle()
   recording.toggle()
   assert.deepEqual(await done.promise, result)
+})
+
+test('each take opens only the selected microphone and can return to the system default', async () => {
+  const track = microphone()
+  const requests = []
+  const open = navigator.mediaDevices.getUserMedia
+  navigator.mediaDevices.getUserMedia = options => {
+    requests.push(options.audio)
+    return open(options)
+  }
+  let microphoneId = 'usb-mic'
+  const recording = createRecording({
+    prepare: async () => ({ ready: true, microphoneId })
+  }, () => {})
+  await recording.toggle()
+  recording.cancel()
+  assert.equal(track.readyState, 'ended')
+  microphoneId = ''
+  await recording.toggle()
+  recording.cancel()
+  assert.deepEqual(requests, [
+    { channelCount: 1, deviceId: { exact: 'usb-mic' } },
+    { channelCount: 1 }
+  ])
+})
+
+test('a missing selection reports the problem without trying a different input', async () => {
+  const requests = []
+  navigator.mediaDevices = {
+    async getUserMedia({ audio }) {
+      requests.push(audio.deviceId?.exact)
+      throw new DOMException('Unplugged', 'OverconstrainedError')
+    }
+  }
+  const events = []
+  const recording = createRecording({
+    prepare: async () => ({ ready: true, microphoneId: 'usb-mic' })
+  }, (phase, result) => events.push(result.error || phase))
+  await recording.toggle()
+  assert.deepEqual(requests, ['usb-mic'])
+  assert.deepEqual(events, ['starting', 'missingInput'])
 })

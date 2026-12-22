@@ -59,6 +59,8 @@ Open **Settings** between recordings. Turn off **Automatic insertion** to keep s
 
 Use **Dictation shortcut** to choose a new combination or disable the shortcut. The reset arrow restores **Ctrl + Shift + Space**. If Windows rejects a new shortcut, your previous settings stay in effect.
 
+**Microphone** follows the Windows default unless you select a specific input. If you unplug that microphone, reconnect it or choose another one before recording. Opening Settings lists inputs without recording.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.
@@ -68,7 +70,7 @@ The app saves no recordings or transcript history. **Keep any text you need befo
 The Windows helper checks the foreground window and focused field. It uses the native edit control or Unicode keyboard input, leaving the clipboard untouched even if you copy something during transcription. Only the copy buttons write to the clipboard. Password fields, read-only controls and apps that do not expose an editable field are excluded.
 
 - **Missing model or engine?** Run `npm run setup` again. [Setup](scripts/setup.js) verifies both downloads against pinned SHA-256 hashes and reuses valid files in `.local/`.
-- **Microphone unavailable?** Check the default input and enable microphone access for desktop apps in Windows privacy settings.
+- **Microphone unavailable?** Check the selected input and enable microphone access for desktop apps in Windows privacy settings.
 - **Shortcut unavailable?** Use **Record** and **Stop**. Choose a different shortcut or release it in the other app and press **Save** in Settings to try again.
 
 ## Tests

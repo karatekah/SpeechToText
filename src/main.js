@@ -45,10 +45,6 @@ app.whenReady().then(async () => {
   const input = openInput()
   const dictation = createDictation(input, transcribe)
   const preferencesFile = path.join(app.getPath('userData'), 'preferences.json')
-  page.ipc.handle('dictation:ready', () => {
-    dictation.start(false)
-    return isReady()
-  })
   page.ipc.handle('dictation:transcribe', (_, samples) => dictation.finish(samples))
   page.ipc.handle('dictation:copy', (_, text) => {
     if (typeof text !== 'string') throw new TypeError('Expected plain text')
@@ -92,6 +88,10 @@ app.whenReady().then(async () => {
   })
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys }))
   page.ipc.handle('settings:save', (_, values) => settings.save(values))
+  page.ipc.handle('dictation:prepare', () => {
+    dictation.start(false)
+    return { ready: isReady(), microphoneId: settings.get().microphoneId }
+  })
   window.loadFile(path.join(__dirname, 'index.html'))
 })
 

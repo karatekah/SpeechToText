@@ -44,19 +44,24 @@ export function createRecording(engine, onChange) {
 
   async function start() {
     change('starting')
-    const available = await engine.isReady().catch(() => false)
-    if (!available) return change('idle', { error: 'setup' })
+    const { ready, microphoneId } = await engine.prepare().catch(() => ({ ready: false }))
+    if (!ready) return change('idle', { error: 'setup' })
 
     let stream
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
+      const audio = { channelCount: 1 }
+      if (microphoneId) audio.deviceId = { exact: microphoneId }
+      stream = await navigator.mediaDevices.getUserMedia({ audio })
       recorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=pcm' })
       recorder.onerror = failed
       recorder.ondataavailable = event => finish(event.data)
       for (const track of stream.getTracks()) track.onended = failed
       recorder.start()
-    } catch {
+    } catch (error) {
       if (!recorder) stream?.getTracks().forEach(track => track.stop())
+      if (microphoneId && ['NotFoundError', 'OverconstrainedError'].includes(error.name)) {
+        return change('idle', { error: 'missingInput' })
+      }
       return failed()
     }
     change('recording')

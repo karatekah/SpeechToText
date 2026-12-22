@@ -9,6 +9,7 @@ export function createSettings(label, onShortcut) {
   const modifiers = document.querySelector('#modifiers')
   const key = document.querySelector('#key')
   const reset = document.querySelector('#resetShortcut')
+  const microphone = document.querySelector('#microphone')
   const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
   let preferences
@@ -23,6 +24,7 @@ export function createSettings(label, onShortcut) {
   key.setAttribute('aria-label', label('Shortcut key', 'Tecla del atajo'))
   reset.title = label('Restore default shortcut', 'Restablecer atajo predeterminado')
   reset.setAttribute('aria-label', reset.title)
+  document.querySelector('#microphoneLabel').textContent = label('Microphone', 'Micrófono')
   document.querySelector('#autoInsertTitle').textContent = label('Automatic insertion', 'Escritura automática')
   document.querySelector('#autoInsertHelp').textContent = label(
     'Insert dictation in the active field when using the shortcut.',
@@ -41,6 +43,27 @@ export function createSettings(label, onShortcut) {
   reset.addEventListener('click', () => selectShortcut('Control+Shift+Space'))
   panel.addEventListener('change', () => { error.textContent = '' })
 
+  function showInputs(devices, selected) {
+    microphone.replaceChildren(new Option(label('Windows default', 'Predeterminado de Windows'), ''))
+    for (const { kind, deviceId, label: name } of devices) {
+      if (kind !== 'audioinput' || !deviceId || ['default', 'communications'].includes(deviceId)) continue
+      const fallback = label('Microphone ', 'Micrófono ') + microphone.length
+      microphone.add(new Option(name || fallback, deviceId))
+    }
+    microphone.value = selected
+    if (microphone.selectedIndex === -1) {
+      microphone.add(new Option(label('Unavailable microphone', 'Micrófono no disponible'), selected))
+      microphone.value = selected
+    }
+  }
+
+  async function refreshInputs() {
+    if (panel.hidden) return
+    const devices = await navigator.mediaDevices.enumerateDevices().catch(() => [])
+    if (!panel.hidden) showInputs(devices, microphone.value)
+  }
+  navigator.mediaDevices.addEventListener('devicechange', refreshInputs)
+
   function close() {
     panel.hidden = true
     editor.hidden = open.hidden = false
@@ -52,6 +75,8 @@ export function createSettings(label, onShortcut) {
     autoInsert.checked = preferences.autoInsert
     editor.hidden = open.hidden = true
     panel.hidden = false
+    showInputs([], preferences.microphoneId)
+    refreshInputs()
     modifiers.focus()
   })
   cancel.addEventListener('click', close)
@@ -62,7 +87,9 @@ export function createSettings(label, onShortcut) {
     save.disabled = true
     try {
       const shortcut = modifiers.value ? modifiers.value + '+' + key.value : ''
-      const saved = await window.dictation.saveSettings({ shortcut, autoInsert: autoInsert.checked })
+      const saved = await window.dictation.saveSettings({
+        shortcut, autoInsert: autoInsert.checked, microphoneId: microphone.value
+      })
       if (!saved) {
         error.textContent = label('Shortcut unavailable. Choose another combination.',
           'Atajo no disponible. Elige otra combinación.')
