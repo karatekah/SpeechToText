@@ -6,11 +6,21 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
     <title>SpeechToText</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="settings.css">
     <script type="module" src="renderer.js"></script>
   </head>
   <body>
-    <header><img src="mark.svg" width="26" height="26" alt="">SpeechToText</header>
-    <main>
+    <header>
+      <img src="mark.svg" width="26" height="26" alt="">SpeechToText
+      <button type="button" id="openSettings" disabled aria-controls="settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/>
+          <circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+        </svg>
+        <span></span>
+      </button>
+    </header>
+    <main id="editor">
       <div class="controls">
         <button id="record" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -39,6 +49,23 @@
           <span aria-live="polite">Copy</span>
         </button>
       </footer>
+    </main>
+    <main id="settings" hidden aria-labelledby="settingsTitle">
+      <h1 id="settingsTitle"></h1>
+      <div class="options">
+        <label class="option">
+          <span>
+            <strong id="autoInsertTitle"></strong>
+            <small id="autoInsertHelp"></small>
+          </span>
+          <input type="checkbox" role="switch" id="autoInsert" aria-labelledby="autoInsertTitle" aria-describedby="autoInsertHelp">
+        </label>
+      </div>
+      <p id="settingsError" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancelSettings"></button>
+        <button type="button" id="saveSettings"></button>
+      </div>
     </main>
   </body>
 </html>

@@ -53,6 +53,10 @@ If you switch fields, the target closes or Windows blocks input, SpeechToText ke
 
 The controls follow the system language on Spanish systems and default to English elsewhere. Speech recognition uses Spanish in both cases.
 
+## Settings
+
+Open **Settings** between recordings. Turn off **Automatic insertion** to keep shortcut dictation in the editor. **Save** applies your changes immediately. **Cancel** or **Esc** discards them. Preferences stay in your local Windows profile.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.

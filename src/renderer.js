@@ -1,4 +1,5 @@
 import { createRecording } from './recording.mjs'
+import { createSettings } from './settings.mjs'
 
 const spanish = navigator.language.startsWith('es')
 const label = (english, spanishText) => spanish ? spanishText : english
@@ -30,6 +31,7 @@ const messages = {
 }
 let copyTimer
 let latest = ''
+const settings = createSettings(label)
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
 transcript.placeholder = label('Your transcript will appear here…', 'Tu transcripción aparecerá aquí…')
@@ -67,6 +69,7 @@ copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
 copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 
 function render(phase, { text, error, cancelled, delivery } = {}) {
+  settings.setBusy(phase !== 'idle')
   const active = phase === 'recording'
   record.disabled = phase !== 'idle' && !active
   record.classList.toggle('recording', active)

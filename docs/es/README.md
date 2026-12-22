@@ -53,6 +53,10 @@ Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritur
 
 Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. El reconocimiento de voz funciona en español en ambos casos.
 
+## Ajustes
+
+Abre **Ajustes** entre grabaciones. Desactiva **Escritura automática** para que el dictado con el atajo quede solo en el editor. **Guardar** aplica los cambios de inmediato. **Cancelar** o **Esc** los descarta. Las preferencias quedan en tu perfil local de Windows.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.
