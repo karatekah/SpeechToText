@@ -3,6 +3,11 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('dictation', {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: values => ipcRenderer.invoke('settings:save', values),
+  listModels: () => ipcRenderer.invoke('models:list'),
+  installModel: id => ipcRenderer.invoke('models:install', id),
+  cancelDownload: id => ipcRenderer.send('models:cancel', id),
+  removeModel: id => ipcRenderer.invoke('models:remove', id),
+  onProgress: callback => ipcRenderer.on('models:progress', (_, id, percent) => callback(id, percent)),
   prepare: () => ipcRenderer.invoke('dictation:prepare'),
   transcribe: samples => ipcRenderer.invoke('dictation:transcribe', samples),
   indicate: (phase, message) => ipcRenderer.send('indicator:update', phase, message),

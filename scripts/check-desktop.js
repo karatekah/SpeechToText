@@ -23,6 +23,11 @@ async function check(window) {
 
   await until('!openSettings.disabled')
   await run('transcript.value = "Draft"; openSettings.click()')
+  await run('recognitionTab.click()')
+  await until('models.children.length === 3')
+  assert.ok(await run('!recognition.hidden && general.hidden'))
+  assert.ok(await run('document.querySelector(\'[data-model="base"] button\').hidden'))
+  await run('generalTab.click()')
   await until('microphone.length > 1')
   assert.equal(await run('closeToTray.checked'), false)
   await run('closeToTray.click(); cancelSettings.click(); openSettings.click()')

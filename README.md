@@ -30,7 +30,7 @@ npm run setup
 npm start
 ```
 
-The first setup needs internet access. It downloads Electron, the CPU build of [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907) and the [multilingual Base model](https://huggingface.co/ggerganov/whisper.cpp/tree/main) (about 142 MiB). After setup, run **`npm start`** offline from the project folder.
+The first setup needs internet access. It downloads Electron, the CPU build of [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907) and the [multilingual Base model](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) (about 141 MiB). After setup, run **`npm start`** offline from the project folder.
 
 ## First dictation
 
@@ -67,6 +67,12 @@ Enable **Close to system tray** to keep your draft and shortcut available when y
   <img src="docs/assets/settings.png" width="460" alt="Dictation shortcut, microphone, automatic insertion and system tray settings" />
 </p>
 
+### Recognition
+
+Go to **Settings → Recognition** to download Whisper models. Downloads need internet access. Dictation stays local. Each model is checked against its expected size and SHA-256 checksum before use.
+
+Downloads and removals take effect immediately. You can cancel a download and retry it later. Select **Remove** and confirm to reclaim disk space. The model in use is protected.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.
@@ -75,7 +81,7 @@ The app saves no recordings or transcript history. **Copy any text you need befo
 
 The Windows helper checks the foreground window and focused field. It uses the native edit control or Unicode keyboard input, leaving the clipboard untouched even if you copy something during transcription. Only the copy buttons write to the clipboard. Password fields, read-only controls and apps that do not expose an editable field are excluded.
 
-- **Missing model or engine?** Run `npm run setup` again. [Setup](scripts/setup.js) verifies both downloads against pinned SHA-256 hashes and reuses valid files in `.local/`.
+- **Missing or damaged model?** Download it again in **Settings → Recognition**. If the engine is missing, run `npm run setup` again.
 - **Microphone unavailable?** Check the selected input and enable microphone access for desktop apps in Windows privacy settings.
 - **Shortcut unavailable?** Use **Record** and **Stop**. Choose a different shortcut or release it in the other app and press **Save** in Settings to try again.
 

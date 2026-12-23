@@ -44,8 +44,8 @@ export function createRecording(engine, onChange) {
 
   async function start() {
     change('starting')
-    const { ready, microphoneId } = await engine.prepare().catch(() => ({ ready: false }))
-    if (!ready) return change('idle', { error: 'setup' })
+    const { ready, microphoneId, error } = await engine.prepare().catch(() => ({ ready: false }))
+    if (!ready) return change('idle', { error: error || 'setup' })
 
     let stream
     try {

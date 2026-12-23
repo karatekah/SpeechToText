@@ -1,3 +1,5 @@
+import { createRecognition } from './recognition.mjs'
+
 export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
   const panel = document.querySelector('#settings')
@@ -11,6 +13,8 @@ export function createSettings(label, onShortcut) {
   const key = document.querySelector('#key')
   const reset = document.querySelector('#resetShortcut')
   const microphone = document.querySelector('#microphone')
+  const recognition = createRecognition(label)
+  const tabs = [...panel.querySelectorAll('[role="tab"]')]
   const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
   let preferences
@@ -21,6 +25,7 @@ export function createSettings(label, onShortcut) {
   open.setAttribute('aria-label', title)
   open.querySelector('span').textContent = title
   document.querySelector('#settingsTitle').textContent = title
+  document.querySelector('#recognitionTab').textContent = label('Recognition', 'Reconocimiento')
   document.querySelector('#shortcutLabel').textContent = label('Dictation shortcut', 'Atajo de dictado')
   key.setAttribute('aria-label', label('Shortcut key', 'Tecla del atajo'))
   reset.title = label('Restore default shortcut', 'Restablecer atajo predeterminado')
@@ -36,6 +41,27 @@ export function createSettings(label, onShortcut) {
     'Al cerrar, la app va a la bandeja.')
   cancel.textContent = label('Cancel', 'Cancelar')
   save.textContent = label('Save', 'Guardar')
+
+  function showTab(selected) {
+    for (const tab of tabs) {
+      const active = tab === selected
+      tab.setAttribute('aria-selected', String(active))
+      tab.tabIndex = active ? 0 : -1
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active
+    }
+    if (selected.id === 'recognitionTab') recognition.refresh()
+    panel.scrollTop = 0
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => showTab(tab))
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+      event.preventDefault()
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(item => item !== tab)
+      showTab(next)
+      next.focus()
+    })
+  }
 
   function selectShortcut(value) {
     error.textContent = ''
@@ -81,7 +107,7 @@ export function createSettings(label, onShortcut) {
     closeToTray.checked = preferences.closeToTray
     editor.hidden = open.hidden = true
     panel.hidden = false
-    panel.scrollTop = 0
+    showTab(tabs[0])
     showInputs([], preferences.microphoneId)
     refreshInputs()
     modifiers.focus()
@@ -101,6 +127,7 @@ export function createSettings(label, onShortcut) {
         closeToTray: closeToTray.checked
       })
       if (!saved) {
+        showTab(tabs[0])
         error.textContent = label('Shortcut unavailable. Choose another combination.',
           'Atajo no disponible. Elige otra combinación.')
         return

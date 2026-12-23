@@ -30,7 +30,7 @@ npm run setup
 npm start
 ```
 
-La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/main) de unos 142 MiB. Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
+La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) de unos 141 MiB. Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
 
 ## Primer dictado
 
@@ -67,6 +67,12 @@ Activa **Seguir en segundo plano** para conservar el texto y el atajo al cerrar 
   <img src="../assets/settings-es.png" width="460" alt="Ajustes de atajo, micrófono, escritura automática y segundo plano" />
 </p>
 
+### Reconocimiento
+
+En **Ajustes → Reconocimiento** puedes descargar modelos de Whisper. Necesitas internet para descargarlos. El dictado sigue siendo local. La aplicación comprueba el tamaño y la suma SHA-256 de cada modelo antes de usarlo.
+
+Las descargas y eliminaciones se aplican de inmediato. Puedes cancelar una descarga y volver a intentarlo después. Para liberar espacio pulsa **Eliminar** y confirma. El modelo en uso está protegido.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.
@@ -75,7 +81,7 @@ La aplicación no guarda grabaciones ni historial. **Copia el texto que necesite
 
 El componente de Windows verifica la ventana y el campo activos. Usa el control de edición nativo o la entrada de teclado Unicode y conserva el portapapeles incluso si copias algo durante la transcripción. Solo los botones de copia modifican el portapapeles. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
 
-- **¿Falta el motor o el modelo?** Vuelve a ejecutar `npm run setup`. [El script](../../scripts/setup.js) verifica ambas descargas con SHA-256 y reutiliza los archivos válidos de `.local/`.
+- **¿Falta el modelo o está dañado?** Vuelve a descargarlo en **Ajustes → Reconocimiento**. Si falta el motor, ejecuta `npm run setup` de nuevo.
 - **¿No funciona el micrófono?** Revisa la entrada seleccionada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.
 - **¿Atajo no disponible?** Usa **Grabar** y **Detener**. Elige otro atajo o libera la combinación en la otra aplicación y pulsa **Guardar** en Ajustes para volver a intentarlo.
 

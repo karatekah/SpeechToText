@@ -2,6 +2,7 @@ const { execFileSync } = require('node:child_process')
 const { hash } = require('node:crypto')
 const { existsSync, mkdirSync, readFileSync, renameSync } = require('node:fs')
 const path = require('node:path')
+const { library } = require('../src/models')
 
 if (process.platform !== 'win32' || process.arch !== 'x64') {
   throw new Error('SpeechToText requires Windows x64.')
@@ -33,8 +34,10 @@ execFileSync('tar.exe', [
   'Release/whisper-cli.exe', 'Release/whisper.dll', 'Release/ggml*.dll'
 ])
 
-download(
-  'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin',
-  '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe'
-)
-console.log('Ready for offline dictation. Run npm start.')
+console.log('Preparing Whisper Base…')
+library.install('base', percent => process.stdout.write('\rDownloading Base: ' + percent + '%'))
+  .then(() => console.log('\nReady for offline dictation. Run npm start.'))
+  .catch(error => {
+    console.error('\nCould not install Base. Retry in Settings or run npm run setup again.', error.message)
+    process.exitCode = 1
+  })

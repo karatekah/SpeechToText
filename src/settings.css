@@ -18,11 +18,83 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   padding: 6px 24px 16px;
   font-size: 14px;
 }
+.settingsHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
 #settings h1 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 21px;
   letter-spacing: -.5px;
 }
+[role="tablist"] {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #e9eaf3;
+}
+[role="tab"] {
+  background: transparent;
+  border-radius: 7px;
+  padding: 4px 11px;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+[role="tab"][aria-selected="true"] {
+  color: #4938c5;
+  background: white;
+  box-shadow: 0 1px 3px #22243b24;
+}
+#modelsTitle {
+  font-size: inherit;
+  font-weight: 600;
+  padding: 9px 0 7px;
+  margin: 0;
+}
+.model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  gap: 8px;
+}
+.model + .model { border-top: 1px solid #e4e5ef; }
+.modelInfo { flex: 1; }
+.modelInfo small {
+  color: var(--muted);
+  display: block;
+  font-size: 13px;
+}
+.modelInfo progress {
+  width: 66%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.modelInfo:has(progress:not([hidden])) strong { display: block; }
+.modelInfo:has(progress:not([hidden])) small {
+  display: inline-block;
+  width: 34%;
+  font-variant-numeric: tabular-nums;
+}
+.model button, .inUse {
+  font-size: 13px;
+  color: #4938c5;
+  background: #efedff;
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+.model button.remove { background: none; color: var(--muted); }
+.model button:disabled { background: #eaeaf1; color: var(--muted); }
+.inUse { background: transparent; font-weight: 600; }
+#modelStatus {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+#modelStatus:empty { display: none; }
 .options {
   background: white;
   border: 1px solid #d5d8e6;
@@ -123,16 +195,26 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
   :is(#openSettings, #cancelSettings):enabled:hover { background: #eaeaf1; color: #22243b; }
   #saveSettings:enabled:hover { filter: brightness(.92); }
   #resetShortcut:hover { background: #ddd9ff; }
+  [role="tab"]:hover { color: var(--accent); }
+  .model button:enabled:hover { background: #ddd9ff; }
+  .model button.remove:enabled:hover { background: #ffedf0; color: var(--red); }
 }
 @media (max-width: 410px) {
   #openSettings span { display: none; }
   #settings { padding-inline: 16px; }
   .options { padding-inline: 12px; }
   .combination { gap: 6px; }
+  [role="tab"] { padding-inline: 8px; }
+  .model button { padding-inline: 8px; }
+  .modelInfo small { font-size: 12px; }
 }
 @media (max-height: 445px) {
   #settings { padding-block: 2px 10px; }
-  #settings h1 { font-size: 18px; margin-bottom: 5px; }
+  #settings h1 { font-size: 18px; }
+  .settingsHeading { margin-bottom: 5px; }
+  [role="tab"] { padding-block: 2px; }
+  .model { padding-block: 6px; }
+  #modelsTitle { padding-block: 6px; }
   .field { padding: 4px 0 6px; }
   .field label { margin-bottom: 2px; }
   .field select, #resetShortcut { height: 30px; }

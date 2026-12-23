@@ -1,6 +1,7 @@
 const { app, BrowserWindow, clipboard, globalShortcut, Menu, screen } = require('electron')
 const path = require('node:path')
-const { isReady, transcribe } = require('./transcriber')
+const { checkRecognition, transcribe } = require('./transcriber')
+const { library } = require('./models')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
 const { openSettings, modifiers, keys } = require('./preferences')
@@ -99,9 +100,29 @@ async function start() {
     if (saved) setTray(saved.closeToTray)
     return saved
   })
-  page.ipc.handle('dictation:prepare', () => {
+  page.ipc.handle('models:list', () => library.list())
+  page.ipc.handle('models:install', async (_, id) => {
+    try {
+      await library.install(id, percent => {
+        if (!page.isDestroyed()) page.send('models:progress', id, percent)
+      })
+      return 'installed'
+    } catch (error) {
+      if (error.name === 'AbortError') return 'cancelled'
+      return error.code === 'ENOSPC' ? 'storage' : 'failed'
+    }
+  })
+  page.ipc.on('models:cancel', (_, id) => library.cancel(id))
+  app.once('before-quit', event => {
+    const cleanup = library.cancel()
+    if (!cleanup) return
+    event.preventDefault()
+    cleanup.then(() => app.quit())
+  })
+  page.ipc.handle('models:remove', (_, id) => library.remove(id, 'base'))
+  page.ipc.handle('dictation:prepare', async () => {
     dictation.start(false)
-    return { ready: isReady(), microphoneId: settings.get().microphoneId }
+    return { ...await checkRecognition(), microphoneId: settings.get().microphoneId }
   })
   window.loadFile(path.join(__dirname, 'index.html'))
 }

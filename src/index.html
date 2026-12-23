@@ -51,8 +51,14 @@
       </footer>
     </main>
     <main id="settings" hidden aria-labelledby="settingsTitle">
-      <h1 id="settingsTitle"></h1>
-      <div class="options">
+      <div class="settingsHeading">
+        <h1 id="settingsTitle"></h1>
+        <div role="tablist" aria-labelledby="settingsTitle">
+          <button id="generalTab" type="button" role="tab" aria-controls="general" aria-selected="true">General</button>
+          <button id="recognitionTab" type="button" role="tab" aria-controls="recognition" aria-selected="false" tabindex="-1"></button>
+        </div>
+      </div>
+      <div class="options" id="general" role="tabpanel" aria-labelledby="generalTab">
         <div class="field">
           <label for="modifiers" id="shortcutLabel"></label>
           <div class="combination">
@@ -85,6 +91,24 @@
           <input type="checkbox" role="switch" id="closeToTray" aria-labelledby="trayTitle" aria-describedby="trayHelp">
         </label>
       </div>
+      <div id="recognition" role="tabpanel" aria-labelledby="recognitionTab" hidden>
+        <div class="options">
+          <h2 id="modelsTitle"></h2>
+          <div id="models" role="group" aria-labelledby="modelsTitle"></div>
+        </div>
+        <p id="modelStatus" role="status"></p>
+      </div>
+      <template id="modelRow">
+        <div class="model">
+          <span class="modelInfo">
+            <strong></strong>
+            <small></small>
+            <progress max="100" hidden></progress>
+          </span>
+          <span class="inUse" hidden></span>
+          <button type="button"></button>
+        </div>
+      </template>
       <p id="settingsError" role="alert"></p>
       <div class="actions">
         <button type="button" id="cancelSettings"></button>

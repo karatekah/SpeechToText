@@ -1,14 +1,17 @@
 const { execFile } = require('node:child_process')
 const { existsSync } = require('node:fs')
 const path = require('node:path')
+const { library } = require('./models')
 
 const directory = path.join(__dirname, '..', '.local')
 const executable = path.join(directory, 'whisper-cli.exe')
 const model = 'ggml-base.bin'
 const sampleRate = 16000
 
-function isReady() {
-  return existsSync(executable) && existsSync(path.join(directory, model))
+async function checkRecognition() {
+  if (!existsSync(executable)) return { ready: false, error: 'setup' }
+  if (!await library.installed('base')) return { ready: false, error: 'model' }
+  return { ready: true }
 }
 
 // whisper-cli reads a mono, 16-bit PCM WAV from standard input.
@@ -38,7 +41,7 @@ async function transcribe(samples) {
   if (!(samples instanceof Float32Array)) throw new TypeError('Expected mono audio samples')
   // Skip accidental taps and near-silence, which can produce invented words.
   if (samples.length < sampleRate / 4 || !samples.some(s => Math.abs(s) >= 0.003)) return ''
-  if (!isReady()) throw new Error('Install the engine and model with "npm run setup".')
+  if (!(await checkRecognition()).ready) throw new Error('Missing engine or model')
 
   const wav = encodeWav(samples)
   const args = ['-m', model, '-l', 'es', '-ng', '-np', '-otxt', '-of', '-', '-f', '-']
@@ -50,4 +53,4 @@ async function transcribe(samples) {
   })
 }
 
-module.exports = { isReady, transcribe }
+module.exports = { checkRecognition, transcribe }

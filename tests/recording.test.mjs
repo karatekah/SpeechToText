@@ -49,7 +49,16 @@ test('a toggle during startup or transcription cannot start another recording', 
   assert.deepEqual(await done.promise, { text: 'Buenos días.' })
 })
 
-test('a missing model or a disconnected microphone leaves the controls ready for retry', async () => {
+test('a missing model directs the user to settings without opening the microphone', async () => {
+  const events = []
+  const recording = createRecording({
+    prepare: async () => ({ ready: false, error: 'model' })
+  }, (phase, { error }) => events.push(error || phase))
+  await recording.toggle()
+  assert.deepEqual(events, ['starting', 'model'])
+})
+
+test('a missing engine or a disconnected microphone leaves the controls ready for retry', async () => {
   const track = microphone()
   let ready = false
   const events = []
