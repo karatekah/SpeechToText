@@ -120,3 +120,17 @@ test('existing profiles start with Base and only catalog model IDs persist', t =
     assert.equal(readPreferences(file).model, 'base')
   }
 })
+
+test('the spoken language defaults to Spanish and remembers a fixed language or automatic detection', t => {
+  const file = profile(t)
+  assert.equal(readPreferences(file).language, 'es')
+  const settings = openSettings(file, keyboard(), () => {})
+  for (const language of ['en', 'it', 'pt', 'ja', 'haw', 'auto']) {
+    settings.save({ ...settings.get(), model: 'small', language })
+    assert.equal(readPreferences(file).language, language)
+    assert.equal(readPreferences(file).model, 'small')
+  }
+  for (const language of ['en-US', '--translate', ['auto'], 'yue', null]) {
+    assert.equal(savePreferences(file, { language }).language, 'es')
+  }
+})

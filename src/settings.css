@@ -48,6 +48,15 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   background: white;
   box-shadow: 0 1px 3px #22243b24;
 }
+.languageField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  font-weight: 600;
+}
+#language { width: 54%; font-weight: 400; }
 #modelsTitle {
   font-size: inherit;
   font-weight: 600;
@@ -58,7 +67,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 0;
+  padding: 8px 0;
   gap: 8px;
 }
 .model + .model { border-top: 1px solid #e4e5ef; }
@@ -83,16 +92,19 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   font-size: 13px;
 }
 .modelInfo progress {
-  width: 66%;
+  width: 100%;
+  min-width: 0;
   height: 8px;
   accent-color: var(--accent);
 }
-.modelInfo:has(progress:not([hidden])) strong { display: block; }
-.modelInfo:has(progress:not([hidden])) small {
-  display: inline-block;
-  width: 34%;
+.modelInfo:has(progress:not([hidden])) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
   font-variant-numeric: tabular-nums;
 }
+.modelInfo strong { grid-column: 1 / -1; }
 .model button, .inUse {
   font-size: 13px;
   color: #4938c5;
@@ -229,6 +241,8 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
   .settingsHeading { margin-bottom: 5px; }
   [role="tab"] { padding-block: 2px; }
   .model { padding-block: 6px; }
+  .languageField { padding-block: 6px; }
+  #language { height: 30px; }
   #modelsTitle { padding-block: 6px; }
   .field { padding: 4px 0 6px; }
   .field label { margin-bottom: 2px; }

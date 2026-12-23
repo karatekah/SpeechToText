@@ -6,11 +6,11 @@
 
 [English](../../README.md) · **Español**
 
-**Dicta en español, incluso sin internet.**
+**Dicta en tu idioma, incluso sin internet.**
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-[![Versión 0.0.4](https://img.shields.io/badge/versión-0.0.4-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#procesamiento-local)
+[![Versión 0.0.5](https://img.shields.io/badge/versión-0.0.5-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
 
 [Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
 
@@ -35,7 +35,7 @@ La primera instalación requiere internet para descargar Electron, la versión p
 ## Primer dictado
 
 1. Deja SpeechToText abierto o minimizado. Coloca el cursor en un campo de texto compatible de otra aplicación.
-2. Pulsa **Ctrl + Mayús + Espacio**. Empieza a hablar en español cuando aparezca el contador flotante.
+2. Pulsa **Ctrl + Mayús + Espacio**. Empieza a hablar cuando aparezca el contador flotante. El idioma inicial es español.
 3. Repite el atajo y mantén activo el mismo campo. La frase nueva sustituye la selección o se inserta en el cursor.
 4. Revisa los dictados en SpeechToText. Cada uno comienza en una línea nueva y conserva los cambios anteriores.
 
@@ -51,7 +51,7 @@ Para cancelar, pulsa **Cancelar** en el indicador o **Esc** en SpeechToText. Par
 
 Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritura, SpeechToText conserva el texto. Antes de editarlo, pulsa **Copiar último dictado** para recuperar solo la frase nueva. **Copiar** siempre copia todo el editor. Revisa el destino antes de pegar porque algunas aplicaciones ignoran la entrada automática.
 
-Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. El reconocimiento de voz funciona en español en ambos casos.
+Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. Para cambiar el idioma del dictado, pulsa **Base · Español** debajo del editor.
 
 ## Ajustes
 
@@ -69,11 +69,23 @@ Activa **Seguir en segundo plano** para conservar el texto y el atajo al cerrar 
 
 ### Reconocimiento
 
-En **Ajustes → Reconocimiento** puedes descargar modelos de Whisper. Necesitas internet para descargarlos. El dictado sigue siendo local. La aplicación comprueba el tamaño y la suma SHA-256 de cada modelo antes de usarlo.
+Abre **Ajustes → Reconocimiento** o pulsa el modelo y el idioma debajo del editor. Elige uno de los 99 idiomas o selecciona **Automático** para detectar el idioma de cada grabación. Para frases cortas, conviene elegir un idioma concreto. La aplicación transcribe en el idioma original.
 
-Las descargas y eliminaciones se aplican de inmediato. Puedes cancelar una descarga y volver a intentarlo después. Para liberar espacio pulsa **Eliminar** y confirma. El modelo en uso está protegido.
+<p align="center">
+  <img src="../assets/recognition-es.png" width="460" alt="Idioma del dictado y controles de los modelos Tiny, Base y Small" />
+</p>
 
-Elige un modelo instalado y pulsa **Guardar**. **Tiny** (74 MiB) prioriza la velocidad, **Base** (141 MiB, predeterminado) equilibra velocidad y precisión, y **Small** (465 MiB) prioriza la precisión y requiere más CPU y memoria. Para eliminar el modelo actual, guarda otro primero.
+Elige un modelo instalado y pulsa **Guardar**. El próximo dictado usará los nuevos ajustes.
+
+| Modelo | Descarga | Cuándo elegirlo |
+| --- | ---: | --- |
+| Tiny | 74 MiB | Para transcribir más rápido en equipos modestos |
+| Base (predeterminado) | 141 MiB | Para equilibrar velocidad y precisión |
+| Small | 465 MiB | Para priorizar la precisión si dispones de más CPU y memoria |
+
+**Descargar** requiere internet. La aplicación comprueba el tamaño y la suma SHA-256 antes de habilitar el modelo en `.local/`. Puedes seguir dictando con el modelo actual mientras se descarga otro. **Detener descarga** descarta el archivo parcial.
+
+Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo actual, guarda otro primero. Al cerrar Ajustes con **Cancelar** descartas los cambios de preferencias. Las descargas y eliminaciones se aplican de inmediato.
 
 ## Procesamiento local
 
@@ -91,7 +103,7 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 En Windows, `npm start` compila el componente de entrada con el compilador de .NET Framework incluido en Windows 11. Ejecuta `npm run test:windows` con el escritorio desbloqueado. Mantén activa la ventana de prueba mientras comprueba el reemplazo de texto, la entrada Unicode, los cambios de foco y el portapapeles.
 
-Ejecuta `npm test` después de la instalación. Las pruebas cubren preferencias locales, conflictos de atajos, selección de micrófono, grabación, cancelación, falta del modelo, silencio, cambios de destino y recuperación manual. Si Windows tiene una voz de síntesis en español, también transcriben una frase generada con el motor real sin abrir el micrófono.
+Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
 Ejecuta `npm run test:desktop` para comprobar los ajustes, la bandeja y la cancelación en Electron. La prueba usa un perfil independiente y micrófonos simulados.
 

@@ -1,7 +1,7 @@
 const { execFile } = require('node:child_process')
 const { existsSync } = require('node:fs')
 const path = require('node:path')
-const { library } = require('./models')
+const { library, languages } = require('./models')
 
 const directory = path.join(__dirname, '..', '.local')
 const executable = path.join(directory, 'whisper-cli.exe')
@@ -36,14 +36,15 @@ function encodeWav(samples) {
   return wav
 }
 
-async function transcribe(samples, { model = 'base' } = {}) {
+async function transcribe(samples, { model = 'base', language = 'es' } = {}) {
   if (!(samples instanceof Float32Array)) throw new TypeError('Expected mono audio samples')
+  if (!languages.includes(language)) throw new Error('Unknown language')
   // Skip accidental taps and near-silence, which can produce invented words.
   if (samples.length < sampleRate / 4 || !samples.some(s => Math.abs(s) >= 0.003)) return ''
   if (!(await checkRecognition(model)).ready) throw new Error('Missing engine or model')
 
   const wav = encodeWav(samples)
-  const args = ['-m', 'ggml-' + model + '.bin', '-l', 'es', '-ng', '-np', '-otxt', '-of', '-', '-f', '-']
+  const args = ['-m', 'ggml-' + model + '.bin', '-l', language, '-ng', '-np', '-otxt', '-of', '-', '-f', '-']
   return new Promise((resolve, reject) => {
     const child = execFile(executable, args, { cwd: directory, windowsHide: true },
       (error, text) => error ? reject(error) : resolve(text.trim().replace(/\s+/g, ' ')))

@@ -1,7 +1,7 @@
 const { app, BrowserWindow, clipboard, globalShortcut, Menu, screen } = require('electron')
 const path = require('node:path')
 const { checkRecognition, transcribe } = require('./transcriber')
-const { library } = require('./models')
+const { library, languages } = require('./models')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
 const { openSettings, modifiers, keys } = require('./preferences')
@@ -95,7 +95,7 @@ async function start() {
   })
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
-  page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys }))
+  page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages }))
   page.ipc.handle('settings:save', async (_, values) => {
     if (values.model !== settings.get().model && !await library.installed(values.model)) {
       return { error: 'model' }

@@ -4,6 +4,7 @@ export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
   const panel = document.querySelector('#settings')
   const open = document.querySelector('#openSettings')
+  const quick = document.querySelector('#openRecognition')
   const cancel = document.querySelector('#cancelSettings')
   const save = document.querySelector('#saveSettings')
   const error = document.querySelector('#settingsError')
@@ -19,11 +20,13 @@ export function createSettings(label, onShortcut) {
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
   let preferences
   let busy = false
+  let opener
 
   const title = label('Settings', 'Ajustes')
   open.title = title
   open.setAttribute('aria-label', title)
   open.querySelector('span').textContent = title
+  quick.title = label('Choose model and language', 'Elegir modelo e idioma')
   document.querySelector('#settingsTitle').textContent = title
   document.querySelector('#recognitionTab').textContent = label('Recognition', 'Reconocimiento')
   document.querySelector('#shortcutLabel').textContent = label('Dictation shortcut', 'Atajo de dictado')
@@ -98,21 +101,25 @@ export function createSettings(label, onShortcut) {
   function close() {
     panel.hidden = true
     editor.hidden = open.hidden = false
-    open.focus()
+    opener.focus()
   }
 
-  open.addEventListener('click', () => {
-    recognition.reset(preferences.model)
+  function showSettings(event) {
+    opener = event.currentTarget
+    recognition.reset(preferences)
     selectShortcut(preferences.shortcut)
     autoInsert.checked = preferences.autoInsert
     closeToTray.checked = preferences.closeToTray
     editor.hidden = open.hidden = true
     panel.hidden = false
-    showTab(tabs[0])
+    showTab(opener === quick ? tabs[1] : tabs[0])
     showInputs([], preferences.microphoneId)
     refreshInputs()
-    modifiers.focus()
-  })
+    if (opener === quick) tabs[1].focus()
+    else modifiers.focus()
+  }
+  open.addEventListener('click', showSettings)
+  quick.addEventListener('click', showSettings)
   cancel.addEventListener('click', close)
   document.addEventListener('keydown', event => {
     if (!panel.hidden && event.key === 'Escape' && !event.isComposing) close()
@@ -124,6 +131,7 @@ export function createSettings(label, onShortcut) {
       const saved = await window.dictation.saveSettings({
         shortcut,
         model: recognition.model,
+        language: recognition.language,
         autoInsert: autoInsert.checked,
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked
@@ -140,8 +148,7 @@ export function createSettings(label, onShortcut) {
           'Atajo no disponible. Elige otra combinación.')
         return
       }
-      preferences = saved
-      onShortcut(saved, keyNames(saved.shortcut))
+      apply(saved)
       close()
     } catch {
       error.textContent = label('Could not save settings. Try again.', 'No se pudieron guardar los ajustes. Inténtalo de nuevo.')
@@ -151,18 +158,25 @@ export function createSettings(label, onShortcut) {
     }
   })
 
+  function apply(values) {
+    preferences = values
+    quick.querySelector('span').textContent = recognition.summary(values)
+    document.querySelector('#transcript').lang = values.language === 'auto' ? '' : values.language
+    onShortcut(values, keyNames(values.shortcut))
+  }
+
   window.dictation.getSettings().then(values => {
     for (const combo of values.modifiers) modifiers.add(new Option(keyNames(combo).join(' + '), combo))
     modifiers.add(new Option(label('Disabled', 'Sin atajo'), ''))
     for (const code of values.keys) key.add(new Option(names[code] || code, code))
-    preferences = values
-    onShortcut(values, keyNames(values.shortcut))
-    open.disabled = busy
+    recognition.setLanguages(values.languages)
+    apply(values)
+    quick.disabled = open.disabled = busy
   })
   return {
     setBusy(value) {
       busy = value
-      open.disabled = busy || !preferences
+      quick.disabled = open.disabled = busy || !preferences
       if (busy && !panel.hidden) close()
     }
   }

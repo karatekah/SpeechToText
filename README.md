@@ -6,11 +6,11 @@
 
 **English** · [Español](docs/es/README.md)
 
-**Dictate in Spanish, even offline.**
+**Dictate in your language, even offline.**
 
 Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-[![Version 0.0.4](https://img.shields.io/badge/version-0.0.4-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper Base](https://img.shields.io/badge/Whisper-Base-60647b?style=flat-square)](#local-processing)
+[![Version 0.0.5](https://img.shields.io/badge/version-0.0.5-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
 
 [Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
 
@@ -35,7 +35,7 @@ The first setup needs internet access. It downloads Electron, the CPU build of [
 ## First dictation
 
 1. Leave SpeechToText open or minimized. Place the cursor in a compatible text field in another app.
-2. Press **Ctrl + Shift + Space**. Start speaking in Spanish when the floating timer appears.
+2. Press **Ctrl + Shift + Space**. Start speaking when the floating timer appears. Spanish is selected by default.
 3. Press the shortcut again and keep the same field focused. The new phrase replaces the selection or goes at the cursor.
 4. Review your dictations in SpeechToText. Each one starts on a new line and keeps your previous edits.
 
@@ -51,7 +51,7 @@ To cancel, select **Cancel** on the indicator or press **Esc** in SpeechToText. 
 
 If you switch fields, the target closes or Windows blocks input, SpeechToText keeps the text for you. Use **Copy latest dictation** before editing to recover just the new phrase. **Copy** always copies the entire editor. Check the destination before pasting because some apps ignore automated input.
 
-The controls follow the system language on Spanish systems and default to English elsewhere. Speech recognition uses Spanish in both cases.
+The controls appear in Spanish on Spanish systems and in English elsewhere. To change the dictation language, click **Base · Spanish** below the editor.
 
 ## Settings
 
@@ -69,11 +69,23 @@ Enable **Close to system tray** to keep your draft and shortcut available when y
 
 ### Recognition
 
-Go to **Settings → Recognition** to download Whisper models. Downloads need internet access. Dictation stays local. Each model is checked against its expected size and SHA-256 checksum before use.
+Open **Settings → Recognition** or click the model and language below the editor. Choose one of 99 languages or **Auto-detect** to identify the language of each recording. For short phrases, choose a specific language. The app transcribes speech in its original language.
 
-Downloads and removals take effect immediately. You can cancel a download and retry it later. Select **Remove** and confirm to reclaim disk space. The model in use is protected.
+<p align="center">
+  <img src="docs/assets/recognition.png" width="460" alt="Dictation language and the Tiny, Base and Small model controls" />
+</p>
 
-Choose an installed model and press **Save**. **Tiny** (74 MiB) favors speed, **Base** (141 MiB, the default) balances speed and accuracy, and **Small** (465 MiB) favors accuracy at a higher CPU and memory cost. To remove the current model, save a different one first.
+Select an installed model and press **Save**. The next recording uses your new settings.
+
+| Model | Download size | Best for |
+| --- | ---: | --- |
+| Tiny | 74 MiB | Faster transcription on modest hardware |
+| Base (default) | 141 MiB | A balance of speed and accuracy |
+| Small | 465 MiB | Higher accuracy when you can spare more CPU time and memory |
+
+**Download** requires an internet connection. The app checks the size and SHA-256 checksum before making the model available in `.local/`. You can keep dictating with the current model during a download. **Stop download** discards the partial file.
+
+To reclaim disk space, select **Remove** and confirm. To remove the active model, save a different one first. Closing Settings with **Cancel** discards preference changes. Downloads and removals take effect immediately.
 
 ## Local processing
 
@@ -91,7 +103,7 @@ The Windows helper checks the foreground window and focused field. It uses the n
 
 On Windows, `npm start` builds the local input helper with the .NET Framework compiler included in Windows 11. Run `npm run test:windows` on an unlocked desktop. Leave the test window focused while it checks selection replacement, Unicode input, focus changes and clipboard preservation.
 
-Run `npm test` after setup. It covers local preferences, shortcut conflicts, microphone selection, recording, cancellation, missing models, silence, destination changes and manual recovery. With a Spanish Windows speech synthesis voice installed, it also transcribes a generated sentence through the real engine without opening the microphone.
+Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
 
 Run `npm run test:desktop` to check settings, tray behavior and cancellation in Electron. It uses a separate profile and simulated microphones.
 

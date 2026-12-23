@@ -2,6 +2,17 @@ export function createRecognition(label) {
   const list = document.querySelector('#models')
   const template = document.querySelector('#modelRow')
   const status = document.querySelector('#modelStatus')
+  const language = document.querySelector('#language')
+  const locale = document.documentElement.lang
+  const names = new Intl.DisplayNames([locale], { type: 'language' })
+  const capitalize = name => name[0].toLocaleUpperCase(locale) + name.slice(1)
+  // Chromium's reduced locale data can return the raw codes for Bashkir and Tibetan.
+  const labels = {
+    auto: label('Auto-detect', 'Automático'),
+    ba: label('Bashkir', 'Baskir'),
+    bo: label('Tibetan', 'Tibetano')
+  }
+  const languageName = code => labels[code] || capitalize(names.of(code))
   const descriptions = {
     tiny: label('Faster', 'Más rápido'),
     base: label('Balanced', 'Equilibrado'),
@@ -21,6 +32,15 @@ export function createRecognition(label) {
   let selected
   let models = []
   document.querySelector('#modelsTitle').textContent = label('Whisper model', 'Modelo de Whisper')
+  document.querySelector('#languageLabel').textContent = label('Dictation language', 'Idioma del dictado')
+
+  function setLanguages(codes) {
+    const first = ['auto', 'es', 'en']
+    const others = codes.filter(code => !first.includes(code))
+      .map(code => new Option(languageName(code), code))
+      .sort((a, b) => a.text.localeCompare(b.text, locale))
+    language.replaceChildren(...first.map(code => new Option(languageName(code), code)), ...others)
+  }
 
   list.addEventListener('change', event => {
     selected = event.target.value
@@ -30,7 +50,7 @@ export function createRecognition(label) {
 
   function render() {
     for (const { id, bytes, installed } of models) {
-      const name = id[0].toUpperCase() + id.slice(1)
+      const name = capitalize(id)
       let row = list.querySelector('[data-model="' + id + '"]')
       if (!row) {
         row = template.content.firstElementChild.cloneNode(true)
@@ -117,10 +137,14 @@ export function createRecognition(label) {
 
   return {
     refresh,
-    reset(model) {
-      active = selected = model
+    setLanguages,
+    summary: values => capitalize(values.model) + ' · ' + languageName(values.language),
+    reset(values) {
+      active = selected = values.model
+      language.value = values.language
       render()
     },
+    get language() { return language.value },
     get model() { return selected }
   }
 }

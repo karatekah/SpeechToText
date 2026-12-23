@@ -144,6 +144,21 @@ footer {
   color: var(--muted);
   font-size: 13px;
 }
+#openRecognition {
+  display: flex;
+  gap: 3px;
+  background: transparent;
+  color: #4938c5;
+  border-radius: 4px;
+  padding: 0;
+  font-size: 14px;
+  min-height: 24px;
+}
+#openRecognition:disabled { color: var(--muted); }
+#openRecognition svg { width: 15px; }
+@media (hover: hover) {
+  #openRecognition:enabled:hover span { text-decoration: underline; text-underline-offset: 3px; }
+}
 #copy {
   border-radius: 10px;
   color: #4938c5;

@@ -11,6 +11,21 @@ const models = [
   { id: 'small', bytes: 487601967, sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b' }
 ]
 
+// Language tokens 0–98 in whisper.cpp b5907. These three multilingual
+// vocabularies predate the separate Cantonese token in large-v3.
+const languages = [
+  'auto', 'en', 'zh', 'de', 'es', 'ru', 'ko', 'fr', 'ja', 'pt',
+  'tr', 'pl', 'ca', 'nl', 'ar', 'sv', 'it', 'id', 'hi', 'fi',
+  'vi', 'he', 'uk', 'el', 'ms', 'cs', 'ro', 'da', 'hu', 'ta',
+  'no', 'th', 'ur', 'hr', 'bg', 'lt', 'la', 'mi', 'ml', 'cy',
+  'sk', 'te', 'fa', 'lv', 'bn', 'sr', 'az', 'sl', 'kn', 'et',
+  'mk', 'br', 'eu', 'is', 'hy', 'ne', 'mn', 'bs', 'kk', 'sq',
+  'sw', 'gl', 'mr', 'pa', 'si', 'km', 'sn', 'yo', 'so', 'af',
+  'oc', 'ka', 'be', 'tg', 'sd', 'gu', 'am', 'yi', 'lo', 'uz',
+  'fo', 'ht', 'ps', 'tk', 'nn', 'mt', 'sa', 'lb', 'my', 'bo',
+  'tl', 'mg', 'as', 'tt', 'haw', 'ln', 'ha', 'ba', 'jw', 'su'
+]
+
 function createLibrary(directory, { catalog = models, request = fetch } = {}) {
   const checks = new Map()
   let pending
@@ -116,4 +131,4 @@ function createLibrary(directory, { catalog = models, request = fetch } = {}) {
 }
 
 const library = createLibrary(path.join(__dirname, '..', '.local'))
-module.exports = { createLibrary, library, models }
+module.exports = { createLibrary, library, models, languages }

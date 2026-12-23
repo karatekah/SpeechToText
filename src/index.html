@@ -38,9 +38,15 @@
         <span id="shortcut" hidden aria-hidden="true"></span>
         <button id="copyLatest" type="button" hidden aria-live="polite"></button>
       </div>
-      <textarea id="transcript" lang="es" spellcheck="false"></textarea>
+      <textarea id="transcript" lang="es" dir="auto" spellcheck="false"></textarea>
       <footer>
-        <span id="privacy"></span>
+        <div>
+          <button type="button" id="openRecognition" disabled aria-controls="settings">
+            <span></span>
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5" stroke-linejoin="round"/></svg>
+          </button>
+          <span id="privacy"></span>
+        </div>
         <button id="copy" type="button" disabled>
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <rect x="8" y="8" width="13" height="13" rx="2.5"/>
@@ -93,6 +99,10 @@
       </div>
       <div id="recognition" role="tabpanel" aria-labelledby="recognitionTab" hidden>
         <div class="options">
+          <div class="languageField">
+            <label for="language" id="languageLabel"></label>
+            <select id="language"></select>
+          </div>
           <h2 id="modelsTitle"></h2>
           <div id="models" role="group" aria-labelledby="modelsTitle"></div>
         </div>
