@@ -73,6 +73,8 @@ Go to **Settings → Recognition** to download Whisper models. Downloads need in
 
 Downloads and removals take effect immediately. You can cancel a download and retry it later. Select **Remove** and confirm to reclaim disk space. The model in use is protected.
 
+Choose an installed model and press **Save**. **Tiny** (74 MiB) favors speed, **Base** (141 MiB, the default) balances speed and accuracy, and **Small** (465 MiB) favors accuracy at a higher CPU and memory cost. To remove the current model, save a different one first.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.

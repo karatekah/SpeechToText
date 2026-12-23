@@ -104,3 +104,19 @@ test('closing exits by default and only an explicit choice enables the tray', t 
   settings.save({ ...settings.get(), closeToTray: 'false' })
   assert.equal(readPreferences(file).closeToTray, false)
 })
+
+test('existing profiles start with Base and only catalog model IDs persist', t => {
+  const file = profile(t)
+  fs.writeFileSync(file, '{"autoInsert":true,"shortcut":"Control+Alt+D"}')
+  const settings = openSettings(file, keyboard(), () => {})
+  assert.equal(settings.get().model, 'base')
+  for (const model of ['tiny', 'small', 'base']) {
+    settings.save({ ...settings.get(), model })
+    assert.equal(readPreferences(file).model, model)
+    assert.equal(readPreferences(file).shortcut, 'Control+Alt+D')
+  }
+  for (const model of ['../other', 'base.en', ['small']]) {
+    settings.save({ ...settings.get(), model })
+    assert.equal(readPreferences(file).model, 'base')
+  }
+})

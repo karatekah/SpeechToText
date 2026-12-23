@@ -1,10 +1,12 @@
 function createDictation(input, transcribe) {
   let active
 
-  // The first command owns the destination. The stop shortcut must never replace it.
-  function start(external) {
-    if (active) return
-    active = { target: external ? input.capture().catch(() => false) : null }
+  // The first command owns the destination and settings until the take ends.
+  function start(external, options) {
+    if (!active) {
+      active = { target: external ? input.capture().catch(() => false) : null, options }
+    }
+    return active.options
   }
 
   function reset() {
@@ -14,7 +16,7 @@ function createDictation(input, transcribe) {
 
   async function finish(samples) {
     const take = active
-    const text = await transcribe(samples)
+    const text = await transcribe(samples, take?.options)
     if (!text || !take?.target) return { text }
     const sent = await take.target && active === take && await input.insert(text).catch(() => false)
     return { text, delivery: sent ? 'sent' : 'manual' }

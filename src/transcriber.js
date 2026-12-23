@@ -5,12 +5,11 @@ const { library } = require('./models')
 
 const directory = path.join(__dirname, '..', '.local')
 const executable = path.join(directory, 'whisper-cli.exe')
-const model = 'ggml-base.bin'
 const sampleRate = 16000
 
-async function checkRecognition() {
+async function checkRecognition(model = 'base') {
   if (!existsSync(executable)) return { ready: false, error: 'setup' }
-  if (!await library.installed('base')) return { ready: false, error: 'model' }
+  if (!await library.installed(model)) return { ready: false, error: 'model' }
   return { ready: true }
 }
 
@@ -37,14 +36,14 @@ function encodeWav(samples) {
   return wav
 }
 
-async function transcribe(samples) {
+async function transcribe(samples, { model = 'base' } = {}) {
   if (!(samples instanceof Float32Array)) throw new TypeError('Expected mono audio samples')
   // Skip accidental taps and near-silence, which can produce invented words.
   if (samples.length < sampleRate / 4 || !samples.some(s => Math.abs(s) >= 0.003)) return ''
-  if (!(await checkRecognition()).ready) throw new Error('Missing engine or model')
+  if (!(await checkRecognition(model)).ready) throw new Error('Missing engine or model')
 
   const wav = encodeWav(samples)
-  const args = ['-m', model, '-l', 'es', '-ng', '-np', '-otxt', '-of', '-', '-f', '-']
+  const args = ['-m', 'ggml-' + model + '.bin', '-l', 'es', '-ng', '-np', '-otxt', '-of', '-', '-f', '-']
   return new Promise((resolve, reject) => {
     const child = execFile(executable, args, { cwd: directory, windowsHide: true },
       (error, text) => error ? reject(error) : resolve(text.trim().replace(/\s+/g, ' ')))

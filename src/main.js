@@ -89,13 +89,17 @@ async function start() {
   await indicator.loadFile(path.join(__dirname, 'indicator.html'))
   const settings = openSettings(preferencesFile, globalShortcut, () => {
     if (page.isDestroyed() || page.isLoading()) return
-    dictation.start(settings.get().autoInsert && !window.isFocused())
+    const options = settings.get()
+    dictation.start(options.autoInsert && !window.isFocused(), options)
     page.send('dictation:toggle')
   })
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys }))
-  page.ipc.handle('settings:save', (_, values) => {
+  page.ipc.handle('settings:save', async (_, values) => {
+    if (values.model !== settings.get().model && !await library.installed(values.model)) {
+      return { error: 'model' }
+    }
     const saved = settings.save(values)
     if (saved) setTray(saved.closeToTray)
     return saved
@@ -119,10 +123,10 @@ async function start() {
     event.preventDefault()
     cleanup.then(() => app.quit())
   })
-  page.ipc.handle('models:remove', (_, id) => library.remove(id, 'base'))
+  page.ipc.handle('models:remove', (_, id) => library.remove(id, settings.get().model))
   page.ipc.handle('dictation:prepare', async () => {
-    dictation.start(false)
-    return { ...await checkRecognition(), microphoneId: settings.get().microphoneId }
+    const { model, microphoneId } = dictation.start(false, settings.get())
+    return { ...await checkRecognition(model), microphoneId }
   })
   window.loadFile(path.join(__dirname, 'index.html'))
 }

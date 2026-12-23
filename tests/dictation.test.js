@@ -65,3 +65,13 @@ test('button recordings stay in the editor even when stopped by shortcut', async
   dictation.start(true)
   assert.deepEqual(await dictation.finish(), { text: 'Solo local.' })
 })
+
+test('the first command selects the recognition model for the entire take', async () => {
+  const dictation = createDictation({}, async (_, options) => options.model)
+  dictation.start(false, { model: 'tiny' })
+  dictation.start(false, { model: 'base' })
+  assert.equal((await dictation.finish()).text, 'tiny')
+  dictation.reset()
+  dictation.start(false, { model: 'small' })
+  assert.equal((await dictation.finish()).text, 'small')
+})

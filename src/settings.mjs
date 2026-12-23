@@ -102,6 +102,7 @@ export function createSettings(label, onShortcut) {
   }
 
   open.addEventListener('click', () => {
+    recognition.reset(preferences.model)
     selectShortcut(preferences.shortcut)
     autoInsert.checked = preferences.autoInsert
     closeToTray.checked = preferences.closeToTray
@@ -122,10 +123,17 @@ export function createSettings(label, onShortcut) {
       const shortcut = modifiers.value ? modifiers.value + '+' + key.value : ''
       const saved = await window.dictation.saveSettings({
         shortcut,
+        model: recognition.model,
         autoInsert: autoInsert.checked,
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked
       })
+      if (saved?.error === 'model') {
+        showTab(tabs[1])
+        error.textContent = label('Download the model or choose an installed one.',
+          'Descarga el modelo o elige uno instalado.')
+        return
+      }
       if (!saved) {
         showTab(tabs[0])
         error.textContent = label('Shortcut unavailable. Choose another combination.',

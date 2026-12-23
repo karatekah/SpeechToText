@@ -73,6 +73,8 @@ En **Ajustes → Reconocimiento** puedes descargar modelos de Whisper. Necesitas
 
 Las descargas y eliminaciones se aplican de inmediato. Puedes cancelar una descarga y volver a intentarlo después. Para liberar espacio pulsa **Eliminar** y confirma. El modelo en uso está protegido.
 
+Elige un modelo instalado y pulsa **Guardar**. **Tiny** (74 MiB) prioriza la velocidad, **Base** (141 MiB, predeterminado) equilibra velocidad y precisión, y **Small** (465 MiB) prioriza la precisión y requiere más CPU y memoria. Para eliminar el modelo actual, guarda otro primero.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.

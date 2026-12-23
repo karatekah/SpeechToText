@@ -17,8 +17,16 @@ export function createRecognition(label) {
     removeFailed: label('Could not remove the model.', 'No se pudo eliminar el modelo.')
   }
   let pending
+  let active
+  let selected
   let models = []
-  document.querySelector('#modelsTitle').textContent = label('Whisper models', 'Modelos de Whisper')
+  document.querySelector('#modelsTitle').textContent = label('Whisper model', 'Modelo de Whisper')
+
+  list.addEventListener('change', event => {
+    selected = event.target.value
+    status.textContent = ''
+    render()
+  })
 
   function render() {
     for (const { id, bytes, installed } of models) {
@@ -28,17 +36,22 @@ export function createRecognition(label) {
         row = template.content.firstElementChild.cloneNode(true)
         row.dataset.model = id
         row.querySelector('strong').textContent = name
-        row.querySelector('.inUse').textContent = label('In use', 'En uso')
         row.querySelector('progress').setAttribute('aria-label', name)
         row.querySelector('button').addEventListener('click', () => manage(id, name))
         list.append(row)
       }
 
-      const current = installed && id === 'base'
+      const radio = row.querySelector('input')
+      radio.value = id
+      radio.disabled = !installed
+      radio.checked = installed && id === selected
+      const protectedModel = installed && (id === active || id === selected)
+      const badge = row.querySelector('.inUse')
+      badge.textContent = id === active ? label('In use', 'En uso') : label('Selected', 'Seleccionado')
+      badge.hidden = !protectedModel
       const downloading = pending?.id === id
-      row.querySelector('.inUse').hidden = !current
       const action = row.querySelector('button')
-      action.hidden = current
+      action.hidden = protectedModel
       action.disabled = Boolean(pending && !downloading)
       action.textContent = downloading ? label('Stop download', 'Detener descarga')
         : installed ? label('Remove', 'Eliminar') : label('Download', 'Descargar')
@@ -102,5 +115,12 @@ export function createRecognition(label) {
     status.textContent = messages[result]
   }
 
-  return { refresh }
+  return {
+    refresh,
+    reset(model) {
+      active = selected = model
+      render()
+    },
+    get model() { return selected }
+  }
 }

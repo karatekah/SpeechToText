@@ -1,4 +1,5 @@
 const fs = require('node:fs')
+const { models } = require('./models')
 
 const modifiers = ['Control+Shift', 'Control+Alt', 'Alt+Shift']
 const keys = ['Space', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
@@ -9,6 +10,7 @@ function preferences(values) {
   return {
     autoInsert: values?.autoInsert === true,
     closeToTray: values?.closeToTray === true,
+    model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
     microphoneId: typeof values?.microphoneId === 'string' && values.microphoneId.length <= 256
       ? values.microphoneId : '',
     shortcut: shortcuts.has(values?.shortcut) || values?.shortcut === '' ? values.shortcut : 'Control+Shift+Space'
