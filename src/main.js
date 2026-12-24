@@ -4,6 +4,7 @@ const { checkRecognition, transcribe } = require('./transcriber')
 const { library, languages } = require('./models')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
+const { createOllama } = require('./ollama')
 const { openSettings, modifiers, keys } = require('./preferences')
 const { attachTray } = require('./tray')
 
@@ -49,6 +50,7 @@ async function start() {
   })
 
   const input = openInput()
+  const ollama = createOllama()
   const dictation = createDictation(input, transcribe)
   const preferencesFile = path.join(app.getPath('userData'), 'preferences.json')
   page.ipc.handle('dictation:transcribe', (_, samples) => dictation.finish(samples))
@@ -105,6 +107,7 @@ async function start() {
     return saved
   })
   page.ipc.handle('models:list', () => library.list())
+  page.ipc.handle('ollama:list', () => ollama.list().catch(() => null))
   page.ipc.handle('models:install', async (_, id) => {
     try {
       await library.install(id, percent => {

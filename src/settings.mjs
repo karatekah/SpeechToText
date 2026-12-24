@@ -1,4 +1,5 @@
 import { createRecognition } from './recognition.mjs'
+import { createTextSettings } from './text-settings.mjs'
 
 export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
@@ -15,6 +16,7 @@ export function createSettings(label, onShortcut) {
   const reset = document.querySelector('#resetShortcut')
   const microphone = document.querySelector('#microphone')
   const recognition = createRecognition(label)
+  const textSettings = createTextSettings(label)
   const tabs = [...panel.querySelectorAll('[role="tab"]')]
   const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
@@ -60,7 +62,9 @@ export function createSettings(label, onShortcut) {
     tab.addEventListener('keydown', event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
       event.preventDefault()
-      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(item => item !== tab)
+      const offset = event.key === 'ArrowLeft' ? -1 : 1
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1)
+        : tabs[(tabs.indexOf(tab) + offset + tabs.length) % tabs.length]
       showTab(next)
       next.focus()
     })
@@ -107,6 +111,7 @@ export function createSettings(label, onShortcut) {
   function showSettings(event) {
     opener = event.currentTarget
     recognition.reset(preferences)
+    textSettings.reset(preferences)
     selectShortcut(preferences.shortcut)
     autoInsert.checked = preferences.autoInsert
     closeToTray.checked = preferences.closeToTray
@@ -132,6 +137,7 @@ export function createSettings(label, onShortcut) {
         shortcut,
         model: recognition.model,
         language: recognition.language,
+        textModel: textSettings.model,
         autoInsert: autoInsert.checked,
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked

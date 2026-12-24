@@ -87,6 +87,10 @@ Elige un modelo instalado y pulsa **Guardar**. El próximo dictado usará los nu
 
 Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo actual, guarda otro primero. Al cerrar Ajustes con **Cancelar** descartas los cambios de preferencias. Las descargas y eliminaciones se aplican de inmediato.
 
+### Texto
+
+Para el procesamiento opcional de texto, inicia [Ollama para Windows](https://ollama.com/download/windows) con un modelo de texto local. Por ejemplo, ejecuta `ollama pull qwen2.5:0.5b` en PowerShell con conexión a internet. En **Ajustes → Texto**, pulsa **Buscar modelos**, elige un modelo GGUF local y pulsa **Guardar**. Esta elección es independiente del modelo de Whisper.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.

@@ -134,3 +134,16 @@ test('the spoken language defaults to Spanish and remembers a fixed language or 
     assert.equal(savePreferences(file, { language }).language, 'es')
   }
 })
+
+test('a local text model is optional, independent of Whisper and limited to local names', t => {
+  const file = profile(t)
+  fs.writeFileSync(file, '{"model":"small","language":"auto","shortcut":""}')
+  const settings = openSettings(file, keyboard(), () => {})
+  assert.equal(settings.get().textModel, '')
+  settings.save({ ...settings.get(), textModel: 'qwen2.5:0.5b' })
+  assert.equal(readPreferences(file).model, 'small')
+  assert.equal(readPreferences(file).textModel, 'qwen2.5:0.5b')
+  for (const textModel of ['other:cloud', 'other:8b-cloud', 'https://remote', '../file', ['qwen'], 'a'.repeat(300)]) {
+    assert.equal(savePreferences(file, { textModel }).textModel, '')
+  }
+})

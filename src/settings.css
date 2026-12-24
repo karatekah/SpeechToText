@@ -105,7 +105,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   font-variant-numeric: tabular-nums;
 }
 .modelInfo strong { grid-column: 1 / -1; }
-.model button, .inUse {
+.model button, .inUse, #refreshModels {
   font-size: 13px;
   color: #4938c5;
   background: #efedff;
@@ -113,14 +113,16 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   border-radius: 8px;
 }
 .model button.remove { background: none; color: var(--muted); }
-.model button:disabled { background: #eaeaf1; color: var(--muted); }
+.model button:disabled, #refreshModels:disabled { background: #eaeaf1; color: var(--muted); }
 .inUse { background: transparent; font-weight: 600; }
-#modelStatus {
+#modelStatus, #textStatus {
   margin: 8px 0 0;
   font-size: 13px;
   color: var(--muted);
 }
-#modelStatus:empty { display: none; }
+#modelStatus:empty, #textStatus:empty { display: none; }
+#textStatus { margin-top: 5px; line-height: 1.35; }
+#refreshModels { white-space: nowrap; }
 .options {
   background: white;
   border: 1px solid #d5d8e6;
@@ -222,7 +224,7 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
   #saveSettings:enabled:hover { filter: brightness(.92); }
   #resetShortcut:hover { background: #ddd9ff; }
   [role="tab"]:hover { color: var(--accent); }
-  .model button:enabled:hover { background: #ddd9ff; }
+  .model button:enabled:hover, #refreshModels:enabled:hover { background: #ddd9ff; }
   .model button.remove:enabled:hover { background: #ffedf0; color: var(--red); }
 }
 @media (max-width: 410px) {
@@ -230,7 +232,8 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
   #settings { padding-inline: 16px; }
   .options { padding-inline: 12px; }
   .combination { gap: 6px; }
-  [role="tab"] { padding-inline: 8px; }
+  [role="tab"] { padding-inline: 6px; }
+  #settings h1 { font-size: 18px; }
   .model button, .inUse { padding-inline: 8px; }
   .model label { gap: 7px; }
   .modelInfo small { font-size: 12px; }

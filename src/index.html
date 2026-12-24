@@ -62,6 +62,7 @@
         <div role="tablist" aria-labelledby="settingsTitle">
           <button id="generalTab" type="button" role="tab" aria-controls="general" aria-selected="true">General</button>
           <button id="recognitionTab" type="button" role="tab" aria-controls="recognition" aria-selected="false" tabindex="-1"></button>
+          <button id="textTab" type="button" role="tab" aria-controls="textSettings" aria-selected="false" tabindex="-1"></button>
         </div>
       </div>
       <div class="options" id="general" role="tabpanel" aria-labelledby="generalTab">
@@ -107,6 +108,16 @@
           <div id="models" role="group" aria-labelledby="modelsTitle"></div>
         </div>
         <p id="modelStatus" role="status"></p>
+      </div>
+      <div class="options" id="textSettings" role="tabpanel" aria-labelledby="textTab" hidden>
+        <div class="field">
+          <label for="textModel" id="textModelLabel"></label>
+          <div class="combination">
+            <select id="textModel" aria-describedby="textStatus"></select>
+            <button type="button" id="refreshModels"></button>
+          </div>
+          <p id="textStatus" role="status"></p>
+        </div>
       </div>
       <template id="modelRow">
         <div class="model">

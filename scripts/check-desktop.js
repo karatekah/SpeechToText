@@ -11,6 +11,14 @@ fs.writeFileSync(path.join(profile, 'preferences.json'), '{"shortcut":"","autoIn
 app.setPath('userData', profile)
 app.commandLine.appendSwitch('use-fake-device-for-media-stream')
 
+// Never inspect the user's real model library or send test text to a running server.
+let searches = 0
+global.fetch = async url => {
+  assert.equal(url, 'http://127.0.0.1:11434/api/tags')
+  searches++
+  return Response.json({ models: [{ name: 'editor:latest', details: { format: 'gguf' } }] })
+}
+
 async function check(window) {
   const run = code => window.webContents.executeJavaScript(code, true)
   async function until(condition) {
@@ -23,6 +31,16 @@ async function check(window) {
 
   await until('!openSettings.disabled')
   await run('transcript.value = "Draft"; openSettings.click()')
+  await run('generalTab.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft"}))')
+  assert.ok(await run('!textSettings.hidden && textModel.disabled && document.activeElement === textTab'))
+  assert.equal(searches, 0)
+  await run('refreshModels.click()')
+  await until('!textModel.disabled && textModel.value === "editor:latest"')
+  assert.equal(searches, 1)
+  await run('cancelSettings.click(); openSettings.click(); textTab.click()')
+  assert.equal(await run('textModel.value'), '')
+  await run('refreshModels.click()')
+  await until('!textModel.disabled')
   await run('recognitionTab.click()')
   await until('models.children.length === 3')
   assert.ok(await run('!recognition.hidden && general.hidden'))
@@ -40,6 +58,9 @@ async function check(window) {
   assert.equal(await run('window.dictation.getSettings().then(p => p.model)'), 'base')
   assert.equal(await run('language.value'), 'es')
   await run('recognitionTab.click(); models.querySelector("input:enabled").click(); language.value = "auto"; generalTab.click()')
+  await run('textTab.click(); refreshModels.click()')
+  await until('!textModel.disabled')
+  await run('generalTab.click()')
   await until('microphone.length > 1')
   await run('microphone.selectedIndex = 1; closeToTray.click(); saveSettings.click()')
   await until('settings.hidden')
@@ -50,6 +71,7 @@ async function check(window) {
   assert.ok(window.isVisible())
   assert.equal(await run('transcript.value'), 'Draft')
   await run('openRecognition.click()')
+  assert.equal(await run('textModel.value'), 'editor:latest')
   await until('microphone.selectedIndex === 1 && closeToTray.checked')
   assert.equal(await run('recognition.hidden'), false)
   assert.equal(await run('language.value'), 'auto')

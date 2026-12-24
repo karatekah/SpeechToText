@@ -1,5 +1,6 @@
 const fs = require('node:fs')
 const { models, languages } = require('./models')
+const { localName } = require('./ollama')
 
 const modifiers = ['Control+Shift', 'Control+Alt', 'Alt+Shift']
 const keys = ['Space', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
@@ -12,6 +13,7 @@ function preferences(values) {
     closeToTray: values?.closeToTray === true,
     model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
     language: languages.includes(values?.language) ? values.language : 'es',
+    textModel: localName(values?.textModel) ? values.textModel : '',
     microphoneId: typeof values?.microphoneId === 'string' && values.microphoneId.length <= 256
       ? values.microphoneId : '',
     shortcut: shortcuts.has(values?.shortcut) || values?.shortcut === '' ? values.shortcut : 'Control+Shift+Space'

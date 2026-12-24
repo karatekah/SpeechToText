@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('dictation', {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: values => ipcRenderer.invoke('settings:save', values),
   listModels: () => ipcRenderer.invoke('models:list'),
+  listTextModels: () => ipcRenderer.invoke('ollama:list'),
   installModel: id => ipcRenderer.invoke('models:install', id),
   cancelDownload: id => ipcRenderer.send('models:cancel', id),
   removeModel: id => ipcRenderer.invoke('models:remove', id),

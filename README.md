@@ -87,6 +87,10 @@ Select an installed model and press **Save**. The next recording uses your new s
 
 To reclaim disk space, select **Remove** and confirm. To remove the active model, save a different one first. Closing Settings with **Cancel** discards preference changes. Downloads and removals take effect immediately.
 
+### Text
+
+For optional text processing, start [Ollama for Windows](https://ollama.com/download/windows) with a local text model. For example, run `ollama pull qwen2.5:0.5b` in PowerShell while online. In **Settings → Text**, select **Find models**, choose a local GGUF model and press **Save**. This choice is independent of the Whisper model.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.
