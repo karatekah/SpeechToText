@@ -66,10 +66,11 @@
       <p id="assistantStatus" role="status"></p>
       <select id="sourceMode"></select>
       <textarea id="command" rows="3" dir="auto" maxlength="2000"></textarea>
-      <textarea id="proposal" rows="5" dir="auto" readonly hidden></textarea>
+      <textarea id="proposal" rows="6" dir="auto" hidden></textarea>
       <div class="actions">
         <button type="button" id="discard"></button>
         <button type="button" id="generate"></button>
+        <button type="button" id="applyProposal" hidden></button>
       </div>
     </dialog>
     <dialog id="originalDialog" aria-labelledby="originalTitle" aria-describedby="originalHint">

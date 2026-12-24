@@ -10,7 +10,7 @@
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-[![Versión 0.1.0-alpha.1](https://img.shields.io/badge/versión-0.1.0--alpha.1-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
+[![Versión 0.1.0-beta.1](https://img.shields.io/badge/versión-0.1.0--beta.1-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
 
 [Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
 
@@ -107,13 +107,22 @@ Si la corrección cambia la última frase, pulsa **Ver original**. **Copiar orig
   <img src="../assets/original-es.png" width="460" alt="Dictado original con los botones Copiar original y Restaurar" />
 </p>
 
-SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase y las instrucciones opcionales. El audio y el texto previo del editor quedan fuera de la solicitud. Si siempre recibes el original, comprueba que Ollama esté abierto, actualízalo y vuelve a elegir un modelo de chat local. Esta versión se probó con Ollama 0.40.25.
+SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase y las instrucciones opcionales. En la corrección automática, el audio y el texto previo del editor quedan fuera de la solicitud. Si siempre recibes el original, comprueba que Ollama esté abierto, actualízalo y vuelve a elegir un modelo de chat local. La corrección de texto se probó con Ollama 0.40.25.
 
 ### Asistente de IA
 
 Abre **Asistente** y pulsa **Hablar** para grabar una instrucción. Activa **Ctrl + Mayús + Intro** en **Ajustes → Texto** para iniciar y detener la grabación con un atajo independiente del dictado.
 
 Elige un modelo local de Ollama en **Ajustes → Texto**. Puedes dejar **Mejorar texto** desactivado. Selecciona un fragmento en SpeechToText, usa el borrador completo o elige **Texto nuevo**. Di «Resume en tres líneas», «Traduce al inglés» o «Redacta una invitación para el viernes». Revisa la instrucción y pulsa **Generar**. Solo la instrucción y el material elegido llegan al modelo local.
+
+<p align="center">
+  <img src="../assets/assistant-es.png" width="420" alt="Instrucción de traducción para todo el borrador" />
+  <img src="../assets/result-es.png" width="420" alt="Traducción editable con los botones Descartar y Aplicar" />
+</p>
+
+Edita el resultado antes de pulsar **Aplicar** para reemplazar la selección o el borrador completo. **Texto nuevo** omite el texto del editor y **Añadir** incorpora el resultado al final. **Descartar** o **Esc** conserva el borrador, incluso durante la generación. El asistente nunca escribe en otras aplicaciones.
+
+La instrucción admite hasta 2000 caracteres y el texto de origen hasta 12 000. Si el modelo falla o supera un minuto, puedes revisar la instrucción y volver a intentarlo. La calidad y la capacidad de contexto dependen del modelo. Revisa nombres, fechas y cifras antes de aplicar.
 
 ## Procesamiento local
 
@@ -133,6 +142,6 @@ En Windows, `npm start` compila el componente de entrada con el compilador de .N
 
 Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
-Ejecuta `npm run test:desktop` para comprobar los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
+Ejecuta `npm run test:desktop` para comprobar la voz del asistente, la selección, la edición, el descarte, el reintento, los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
 
 Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde SpeechToText.

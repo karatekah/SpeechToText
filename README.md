@@ -10,7 +10,7 @@
 
 Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-[![Version 0.1.0-alpha.1](https://img.shields.io/badge/version-0.1.0--alpha.1-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
+[![Version 0.1.0-beta.1](https://img.shields.io/badge/version-0.1.0--beta.1-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
 
 [Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Improve text](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
 
@@ -107,13 +107,22 @@ When a correction changes the latest phrase, select **View original**. **Copy or
   <img src="docs/assets/original.png" width="460" alt="Original dictation with Copy original and Restore actions" />
 </p>
 
-SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase and optional instructions. Audio and previous editor text stay out of the request. If the original keeps appearing, check that Ollama is running, update it and choose a local chat model again. This version was tested with Ollama 0.40.25.
+SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase and optional instructions. For automatic corrections, audio and previous editor text stay out of the request. If the original keeps appearing, check that Ollama is running, update it and choose a local chat model again. Text correction was tested with Ollama 0.40.25.
 
 ### AI assistant
 
 Open **Assistant** and press **Speak** to capture an instruction. Enable **Ctrl + Shift + Enter** in **Settings → Text** to start and stop it independently of dictation.
 
 Choose a local Ollama model in **Settings → Text**. **Improve text** can stay off. Select a passage in SpeechToText, use the entire draft or choose **New text**. Say “Summarize in three lines”, “Translate into Spanish” or “Draft a meeting invitation for Friday”. Check the instruction and click **Generate**. Only the instruction and chosen material go to the local model.
+
+<p align="center">
+  <img src="docs/assets/assistant.png" width="420" alt="Translation instruction for the entire draft" />
+  <img src="docs/assets/result.png" width="420" alt="Editable translation with Discard and Apply buttons" />
+</p>
+
+Edit the result before choosing **Apply** to replace the selected passage or the entire draft. **New text** provides no source material and **Append** adds the result at the end. **Discard** or **Esc** leaves your draft untouched, even during generation. The assistant never types into other apps.
+
+Instructions can contain up to 2,000 characters and the source up to 12,000. If the model fails or takes more than a minute, review the instruction and retry. Model quality and context capacity vary. Check names, dates and numbers before applying.
 
 ## Local processing
 
@@ -133,6 +142,6 @@ On Windows, `npm start` builds the local input helper with the .NET Framework co
 
 Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
 
-Run `npm run test:desktop` to check settings, tray behavior, cancellation, text correction, recovery and offline fallback in Electron. It uses a separate profile, simulated microphones and a test provider. The automated tests run without Ollama.
+Run `npm run test:desktop` to check assistant voice controls, selection, editing, discard, retry, settings, tray behavior, cancellation, text correction, recovery and offline fallback in Electron. It uses a separate profile, simulated microphones and a test provider. The automated tests run without Ollama.
 
 For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from SpeechToText instead.

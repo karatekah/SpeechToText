@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard } = require('electron')
+const { app, BrowserWindow, clipboard, globalShortcut } = require('electron')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -16,6 +16,13 @@ let searches = 0
 let edits = 0
 let offline = false
 const raw = 'eh buenos días'
+let toggleAssistant
+let task
+globalShortcut.register = (key, callback) => {
+  assert.equal(key, 'Control+Shift+Enter')
+  toggleAssistant = callback
+  return true
+}
 let copied
 clipboard.writeText = text => { copied = text }
 require('../src/transcriber').transcribe = async () => raw
@@ -24,6 +31,17 @@ global.fetch = async (url, init) => {
   if (url.endsWith('/show')) return Response.json({ details: { format: 'gguf' }, capabilities: ['completion'] })
   if (url.endsWith('/chat')) {
     const chat = JSON.parse(init.body)
+    const input = JSON.parse(chat.messages.at(-1).content)
+    if (input.instruction) {
+      task = input
+      if (input.instruction === 'wait') {
+        return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)))
+      }
+      return Response.json({
+        done: true, done_reason: 'stop',
+        message: { role: 'assistant', content: JSON.stringify({ text: 'Good morning.' }) }
+      })
+    }
     assert.deepEqual(JSON.parse(chat.messages.at(-1).content), { text: raw, style: 'Keep names intact.' })
     edits++
     return Response.json({
@@ -140,6 +158,45 @@ async function check(window) {
   await dictate()
   assert.equal(edits, 2)
   assert.equal(await run('transcript.value'), 'Manual edit\n' + raw + '\n' + raw)
+  await run('openSettings.click(); textTab.click(); assistantKey.click(); saveSettings.click()')
+  await until('settings.hidden')
+  await run('transcript.value = "A hola B"; transcript.setSelectionRange(2,6)')
+  toggleAssistant()
+  await until('assistantDialog.open && command.disabled && !voice.disabled')
+  await delay(650)
+  toggleAssistant()
+  await until('!command.disabled && command.value.length > 0')
+  assert.equal(await run('command.value'), raw)
+  await run('generate.click()')
+  await until('!proposal.hidden')
+  assert.deepEqual(task, { instruction: raw, source: 'hola' })
+  assert.equal(await run('transcript.value'), 'A hola B')
+  await run('proposal.value = "Hello"; applyProposal.click()')
+  assert.equal(await run('transcript.value'), 'A Hello B')
+  async function ask(mode, text) {
+    await run('assistant.click(); sourceMode.value = ' + JSON.stringify(mode) +
+      '; command.value = ' + JSON.stringify(text) + '; command.dispatchEvent(new Event("input")); generate.click()')
+  }
+  await ask('draft', 'Resume')
+  await until('!proposal.hidden')
+  assert.equal(task.source, 'A Hello B')
+  await run('discard.click()')
+  assert.equal(await run('transcript.value'), 'A Hello B')
+  await ask('new', 'wait')
+  await delay(150)
+  await run('discard.click()')
+  offline = true
+  await ask('new', 'Draft')
+  await until('!generate.disabled')
+  assert.ok(await run('proposal.hidden && command.value === "Draft"'))
+  offline = false
+  await run('generate.click()')
+  await until('!proposal.hidden')
+  assert.equal(task.source, '')
+  await run('applyProposal.click()')
+  assert.equal(await run('transcript.value'), 'A Hello B\nGood morning.')
+  assert.equal(copied, raw)
+  console.log('PASS assistant shortcut, selection, edit, discard, offline retry and append')
   console.log('PASS settings, tray, cancellation, local edits, recovery, offline fallback and direct dictation')
   app.quit()
 }
@@ -156,5 +213,5 @@ app.on('browser-window-created', (_, window) => {
     })
   })
 })
-setTimeout(() => { console.error('Desktop test timed out'); app.exit(1) }, 30000)
+setTimeout(() => { console.error('Desktop test timed out'); app.exit(1) }, 45000)
 require('../src/main')

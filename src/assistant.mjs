@@ -10,6 +10,7 @@ export function createAssistant(label, transcript, messages) {
   const discard = document.querySelector('#discard')
   const source = document.querySelector('#sourceMode')
   const generate = document.querySelector('#generate')
+  const apply = document.querySelector('#applyProposal')
   const proposal = document.querySelector('#proposal')
   source.setAttribute('aria-label', label('Source text', 'Texto de origen'))
   proposal.setAttribute('aria-label', label('Result', 'Resultado'))
@@ -43,7 +44,7 @@ export function createAssistant(label, transcript, messages) {
     if (button.disabled || document.querySelector('dialog[open], #settings:not([hidden])')) return
     api.assistantOpen(true)
     const { selectionStart: start, selectionEnd: end } = transcript
-    range = { start, end }
+    range = { start, end, draft: transcript.value }
     source.replaceChildren()
     if (start !== end) source.add(new Option(label('Selected text', 'Texto seleccionado'), 'selection'))
     if (transcript.value) source.add(new Option(label('Entire draft', 'Borrador completo'), 'draft'))
@@ -76,10 +77,35 @@ export function createAssistant(label, transcript, messages) {
         : label('Check Ollama and retry. Your draft is intact.', 'Revisa Ollama y vuelve a intentar. Tu borrador sigue intacto.')
       return
     }
+    voice.hidden = source.hidden = command.hidden = generate.hidden = true
+    apply.hidden = apply.disabled = false
+    apply.textContent = source.value === 'new' ? label('Append', 'Añadir') : label('Apply', 'Aplicar')
     proposal.value = reply.text
     proposal.hidden = false
-    status.textContent = label('Review the result', 'Revisa el resultado')
+    const actions = {
+      selection: label('Apply replaces the selected text.', 'Aplicar reemplaza la selección.'),
+      draft: label('Apply replaces the entire draft.', 'Aplicar reemplaza el borrador completo.'),
+      new: label('Append adds this text at the end.', 'Añadir coloca el texto al final del borrador.')
+    }
+    status.textContent = actions[source.value]
     proposal.focus()
+  })
+  proposal.addEventListener('input', () => { apply.disabled = !proposal.value.trim() })
+  apply.addEventListener('click', () => {
+    if (transcript.value !== range.draft) {
+      status.textContent = label('The draft changed. Copy your result before closing.',
+        'El borrador cambió. Copia el resultado antes de cerrar.')
+      return
+    }
+    const { start, end, draft } = range
+    const text = proposal.value
+    if (source.value === 'selection') transcript.setRangeText(text, start, end, 'end')
+    else if (source.value === 'draft') transcript.value = text
+    else transcript.value += (draft && !draft.endsWith('\n') ? '\n' : '') + text
+    close()
+    transcript.dispatchEvent(new Event('input'))
+    transcript.focus()
+    if (source.value !== 'selection') transcript.scrollTop = transcript.scrollHeight
   })
   button.addEventListener('click', open)
   voice.addEventListener('click', recorder.toggle)
@@ -93,17 +119,18 @@ export function createAssistant(label, transcript, messages) {
   api.onCancel(recorder.cancel)
   function close() {
     recorder.cancel()
-    if (!busy) dialog.close()
-  }
-  discard.addEventListener('click', close)
-  dialog.addEventListener('cancel', event => { event.preventDefault(); close() })
-  dialog.addEventListener('close', () => {
-    pending = undefined
+    if (busy) return
+    dialog.close()
+    pending = range = undefined
+    apply.hidden = true
+    voice.hidden = source.hidden = command.hidden = generate.hidden = false
     command.value = proposal.value = ''
     proposal.hidden = true
     command.disabled = voice.disabled = source.disabled = false
     api.assistantOpen(false)
-  })
+  }
+  discard.addEventListener('click', close)
+  dialog.addEventListener('cancel', event => { event.preventDefault(); close() })
   return {
     get open() { return dialog.open },
     configure(values) {

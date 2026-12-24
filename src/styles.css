@@ -226,8 +226,18 @@ footer {
   #openRecognition { font-size: 13px; }
 }
 
-#assistantDialog { max-height: calc(100vh - 24px); }
+#assistantDialog { top: 46px; max-height: calc(100vh - 62px); }
 #sourceMode { font-size: 14px; margin-bottom: 10px; }
 #proposal { margin-top: 10px; }
-#generate { color: white; background: var(--accent); }
-#generate:disabled { opacity: .55; }
+#applyProposal, #generate { color: white; background: var(--accent); }
+#applyProposal:disabled, #generate:disabled { opacity: .55; }
+
+#assistantDialog [hidden] { display: none; }
+#assistantDialog .actions button { padding-inline: 14px; }
+#assistantDialog :is(#generate, #applyProposal):enabled:hover { filter: brightness(.92); }
+#assistantDialog #proposal { height: clamp(112px, 100vh - 252px, 192px); }
+#assistantDialog #command { min-height: 90px; }
+@media (max-height: 410px) {
+  #assistantDialog { padding: 12px; }
+  #assistantDialog .actions { padding-top: 10px; }
+}

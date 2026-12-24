@@ -145,7 +145,7 @@ async function start() {
       return { error: 'model' }
     }
     const saved = settings.save(values)
-    if (saved) setTray(saved.closeToTray)
+    if (saved && !saved.error) setTray(saved.closeToTray)
     return saved
   })
   page.ipc.handle('models:list', () => library.list())
