@@ -113,6 +113,8 @@ SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execut
 
 Open **Assistant** and press **Speak** to capture an instruction. Enable **Ctrl + Shift + Enter** in **Settings → Text** to start and stop it independently of dictation.
 
+Choose a local Ollama model in **Settings → Text**. **Improve text** can stay off. Select a passage in SpeechToText, use the entire draft or choose **New text**. Say “Summarize in three lines”, “Translate into Spanish” or “Draft a meeting invitation for Friday”. Check the instruction and click **Generate**. Only the instruction and chosen material go to the local model.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.

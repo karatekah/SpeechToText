@@ -64,9 +64,12 @@
         <button id="voice" type="button"></button>
       </div>
       <p id="assistantStatus" role="status"></p>
+      <select id="sourceMode"></select>
       <textarea id="command" rows="3" dir="auto" maxlength="2000"></textarea>
+      <textarea id="proposal" rows="5" dir="auto" readonly hidden></textarea>
       <div class="actions">
         <button type="button" id="discard"></button>
+        <button type="button" id="generate"></button>
       </div>
     </dialog>
     <dialog id="originalDialog" aria-labelledby="originalTitle" aria-describedby="originalHint">

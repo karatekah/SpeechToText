@@ -113,6 +113,8 @@ SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecuci�
 
 Abre **Asistente** y pulsa **Hablar** para grabar una instrucción. Activa **Ctrl + Mayús + Intro** en **Ajustes → Texto** para iniciar y detener la grabación con un atajo independiente del dictado.
 
+Elige un modelo local de Ollama en **Ajustes → Texto**. Puedes dejar **Mejorar texto** desactivado. Selecciona un fragmento en SpeechToText, usa el borrador completo o elige **Texto nuevo**. Di «Resume en tres líneas», «Traduce al inglés» o «Redacta una invitación para el viernes». Revisa la instrucción y pulsa **Generar**. Solo la instrucción y el material elegido llegan al modelo local.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.

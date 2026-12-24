@@ -225,3 +225,9 @@ footer {
   #assistant, #copy { padding-inline: 9px; }
   #openRecognition { font-size: 13px; }
 }
+
+#assistantDialog { max-height: calc(100vh - 24px); }
+#sourceMode { font-size: 14px; margin-bottom: 10px; }
+#proposal { margin-top: 10px; }
+#generate { color: white; background: var(--accent); }
+#generate:disabled { opacity: .55; }

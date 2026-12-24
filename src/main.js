@@ -93,8 +93,19 @@ async function start() {
 
   await indicator.loadFile(path.join(__dirname, 'indicator.html'))
   let assistantOpen = false
-  page.ipc.on('assistant:open', (_, open) => { assistantOpen = open })
-  page.on('did-start-loading', () => { assistantOpen = false })
+  let request
+  function closeAssistant() {
+    assistantOpen = false
+    request?.abort()
+    request = undefined
+  }
+  page.ipc.on('assistant:open', (_, open) => {
+    if (open) assistantOpen = true
+    else closeAssistant()
+  })
+  page.on('did-start-loading', closeAssistant)
+  page.on('render-process-gone', closeAssistant)
+  window.on('closed', closeAssistant)
   const settings = openSettings(preferencesFile, globalShortcut, () => {
     if (assistantOpen || page.isDestroyed() || page.isLoading()) return
     const options = settings.get()
@@ -108,6 +119,20 @@ async function start() {
     if (window.isMinimized()) window.restore()
     window.show()
     window.focus()
+  })
+  page.ipc.handle('assistant:run', async (_, instruction, source) => {
+    const { textModel } = settings.get()
+    if (!textModel) return { error: 'missing' }
+    if (!assistantOpen || request) return { error: 'failed' }
+    const controller = new AbortController()
+    request = controller
+    try {
+      return { text: await ollama.assist(instruction, source, textModel, controller.signal) }
+    } catch {
+      return { error: 'failed' }
+    } finally {
+      if (request === controller) request = undefined
+    }
   })
   page.ipc.handle('assistant:transcribe', async (_, samples) => ({
     text: await transcribe(samples, settings.get())

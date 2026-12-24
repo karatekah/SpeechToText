@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('dictation', {
   onAssistant: callback => ipcRenderer.on('assistant:toggle', () => callback()),
   assistantOpen: open => ipcRenderer.send('assistant:open', open),
   showAssistant: () => ipcRenderer.send('assistant:show'),
+  assist: (instruction, source) => ipcRenderer.invoke('assistant:run', instruction, source),
   instruction: samples => ipcRenderer.invoke('assistant:transcribe', samples),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: values => ipcRenderer.invoke('settings:save', values),

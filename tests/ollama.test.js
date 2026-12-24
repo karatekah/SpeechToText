@@ -130,3 +130,30 @@ test('language-specific examples never mix languages or override automatic detec
   assert.doesNotMatch(JSON.stringify(messages[1]), /días/)
   assert.equal(messages[3].length, 2)
 })
+
+test('voice tasks keep source material separate from instructions and support multiline drafts', async () => {
+  const chats = []
+  const ai = createOllama(async (url, init) => {
+    if (url.endsWith('/show')) return Response.json(details)
+    chats.push(JSON.parse(init.body))
+    return Response.json(response('Hola,\nAna.'))
+  })
+  for (const instruction of ['Resume', 'Translate into English', 'Redacta una carta']) {
+    const source = instruction.startsWith('Redacta') ? '' : 'Texto'
+    assert.equal(await ai.assist(instruction, source, local.name), 'Hola,\nAna.')
+    const chat = chats.at(-1)
+    assert.equal(chat.model, local.name + ':local')
+    assert.match(chat.messages[0].content, /summarize.*translate.*draft/i)
+    assert.deepEqual(JSON.parse(chat.messages[1].content), { instruction, source })
+  }
+})
+
+test('the assistant rejects invalid inputs without contacting a model', async () => {
+  let calls = 0
+  const ai = createOllama(async () => { calls++ })
+  for (const args of [[' ', ''], ['x', null], ['x', 'a'.repeat(12001)], ['x'.repeat(2001), '']]) {
+    await assert.rejects(ai.assist(...args, local.name))
+  }
+  await assert.rejects(ai.assist('Summarize', 'private', 'test:cloud'))
+  assert.equal(calls, 0)
+})
