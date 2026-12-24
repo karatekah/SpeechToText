@@ -138,6 +138,10 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 - **¿No funciona el micrófono?** Revisa la entrada seleccionada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.
 - **¿Atajo no disponible?** Usa **Grabar** y **Detener**. Elige otro atajo o libera la combinación en la otra aplicación y pulsa **Guardar** en Ajustes para volver a intentarlo.
 
+## Compilar el instalador de Windows
+
+Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows.
+
 ## Pruebas
 
 En Windows, `npm start` compila el componente de entrada con el compilador de .NET Framework incluido en Windows 11. Ejecuta `npm run test:windows` con el escritorio desbloqueado. Mantén activa la ventana de prueba mientras comprueba el reemplazo de texto, la entrada Unicode, los cambios de foco y el portapapeles.

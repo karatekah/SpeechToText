@@ -138,6 +138,10 @@ The Windows helper checks the foreground window and focused field. It uses the n
 - **Microphone unavailable?** Check the selected input and enable microphone access for desktop apps in Windows privacy settings.
 - **Shortcut unavailable?** Use **Record** and **Stop**. Choose a different shortcut or release it in the other app and press **Save** in Settings to try again.
 
+## Build the Windows installer
+
+After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries.
+
 ## Tests
 
 On Windows, `npm start` builds the local input helper with the .NET Framework compiler included in Windows 11. Run `npm run test:windows` on an unlocked desktop. Leave the test window focused while it checks selection replacement, Unicode input, focus changes and clipboard preservation.

@@ -196,6 +196,7 @@ export function createSettings(label, onShortcut) {
     recognition.setLanguages(values.languages)
     apply(values)
     quick.disabled = open.disabled = busy
+    if (values.configure) open.click()
   })
   return {
     setBusy(value) {
