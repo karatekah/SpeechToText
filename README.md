@@ -10,9 +10,9 @@
 
 Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-[![Version 0.0.5](https://img.shields.io/badge/version-0.0.5-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
+[![Version 0.1.0-alpha.1](https://img.shields.io/badge/version-0.1.0--alpha.1-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Improve text](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
 
 </div>
 
@@ -95,7 +95,19 @@ To reclaim disk space, select **Remove** and confirm. To remove the active model
 2. Open **Settings → Text** and turn on **Improve text**. Use **Find models** to refresh the list. Select your local GGUF model and press **Save**. This choice is independent of Whisper.
 3. Try **Record** first to check the result. If the model is missing, returns an unusable reply or takes longer than 15 seconds, the app uses the original transcript. Turn off **Improve text** to return to direct dictation.
 
-SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase. Audio and previous editor text stay out of the request.
+Use **Custom instructions** for style preferences, such as “Keep product names unchanged.” The app saves up to 500 characters in your Windows profile. Clear the field and save to remove them. Small models can miss instructions about capitalization or tone and may change the meaning of a phrase. Review important text.
+
+<p align="center">
+  <img src="docs/assets/text.png" width="460" alt="Text settings with a local Ollama model and custom instructions" />
+</p>
+
+When a correction changes the latest phrase, select **View original**. **Copy original** copies the unedited phrase. **Restore** replaces only that phrase in SpeechToText. Text already sent to another app stays as it was. After you edit the draft, you can still copy the original. The next successful dictation or quitting the app clears it.
+
+<p align="center">
+  <img src="docs/assets/original.png" width="460" alt="Original dictation with Copy original and Restore actions" />
+</p>
+
+SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase and optional instructions. Audio and previous editor text stay out of the request. If the original keeps appearing, check that Ollama is running, update it and choose a local chat model again. This version was tested with Ollama 0.40.25.
 
 ## Local processing
 
@@ -115,6 +127,6 @@ On Windows, `npm start` builds the local input helper with the .NET Framework co
 
 Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
 
-Run `npm run test:desktop` to check settings, tray behavior and cancellation in Electron. It uses a separate profile and simulated microphones.
+Run `npm run test:desktop` to check settings, tray behavior, cancellation, text correction, recovery and offline fallback in Electron. It uses a separate profile, simulated microphones and a test provider. The automated tests run without Ollama.
 
 For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from SpeechToText instead.

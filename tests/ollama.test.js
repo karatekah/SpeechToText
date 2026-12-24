@@ -61,7 +61,7 @@ test('a local completion check precedes every edit and only the chat receives th
 test('missing, remote and embedding models never receive text', async () => {
   const calls = []
   for (const item of [{}, { ...details, remote_host: 'upstream' }, { ...details, remote_model: 'other' },
-    { ...details, capabilities: ['embedding'] }]) {
+    { ...details, capabilities: ['embedding'] }, { ...details, capabilities: 'completion' }]) {
     const ollama = createOllama(async (url, init) => {
       calls.push([url, JSON.parse(init.body)])
       return Response.json(item)
@@ -69,13 +69,14 @@ test('missing, remote and embedding models never receive text', async () => {
     await assert.rejects(ollama.improve('Private', options))
     await assert.rejects(ollama.improve('Private', { textModel: 'other:cloud' }))
   }
-  assert.equal(calls.length, 4)
+  assert.equal(calls.length, 5)
   assert.doesNotMatch(JSON.stringify(calls), /chat|Private/)
 })
 
 test('only complete, nonempty, structured text is usable for automatic insertion', async () => {
   const valid = response('Hola.')
   for (const result of [{}, { ...valid, done: false }, { ...valid, done_reason: 'length' },
+    { ...valid, remote_model: 'other' }, { ...valid, message: { ...valid.message, tool_calls: [{}] } },
     { ...valid, message: { role: 'assistant', content: 'Explanation' } },
     response('   '), response('Hola\u0000'), response(123)]) {
     const ollama = createOllama(async url => Response.json(url.endsWith('/show') ? details : result))
@@ -95,4 +96,37 @@ test('aborting a stalled request stops the edit without retries', async () => {
   await started.promise
   cancel.abort()
   await assert.rejects(pending, { name: 'AbortError' })
+})
+
+test('custom style applies to one request and never becomes part of the dictated phrase', async () => {
+  const requests = []
+  const ollama = createOllama(async (url, init) => {
+    if (url.endsWith('/show')) return Response.json(details)
+    requests.push(JSON.parse(init.body).messages)
+    return Response.json(response('Hola.'))
+  })
+  const instructions = 'Preserve HTTP and SQL.'
+  await ollama.improve('hola', { ...options, instructions })
+  await ollama.improve('hola', options)
+  assert.deepEqual(JSON.parse(requests[0][1].content), { style: instructions, text: 'hola' })
+  assert.ok(!JSON.stringify(requests[1]).includes(instructions))
+})
+
+test('language-specific examples never mix languages or override automatic detection', async () => {
+  const messages = []
+  const ollama = createOllama(async (url, init) => {
+    if (url.endsWith('/show')) return Response.json(details)
+    messages.push(JSON.parse(init.body).messages)
+    return Response.json(response('OK.'))
+  })
+  for (const language of ['es', 'en', 'it', 'auto']) {
+    await ollama.improve('OK', { ...options, language })
+    assert.deepEqual(messages.at(-1).at(-1), { role: 'user', content: 'OK' })
+  }
+  assert.match(messages[0][0].content, /Spanish/)
+  assert.match(messages[1][0].content, /English/)
+  assert.match(messages[2][0].content, /Italian/)
+  assert.doesNotMatch(JSON.stringify(messages[0]), /apples/)
+  assert.doesNotMatch(JSON.stringify(messages[1]), /días/)
+  assert.equal(messages[3].length, 2)
 })

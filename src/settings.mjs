@@ -146,6 +146,7 @@ export function createSettings(label, onShortcut) {
         language: recognition.language,
         textModel: textSettings.model,
         improveText: textSettings.enabled,
+        instructions: textSettings.instructions,
         autoInsert: autoInsert.checked,
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked

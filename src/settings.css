@@ -123,6 +123,26 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
 #modelStatus:empty, #textStatus:empty { display: none; }
 #textStatus { margin-top: 5px; line-height: 1.35; }
 #refreshModels { white-space: nowrap; }
+.instructionsField {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+#instructions {
+  grid-column: 1 / -1;
+  display: block;
+  padding: 6px 9px;
+  border-radius: 7px;
+  min-height: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  border-color: #898da0;
+}
+#instructionsCount {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
 .options {
   background: white;
   border: 1px solid #d5d8e6;
@@ -250,6 +270,10 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
   .field { padding: 4px 0 6px; }
   .field label { margin-bottom: 2px; }
   .field select, #resetShortcut { height: 30px; }
+  #instructions { padding-block: 4px; }
+  #textStatus { margin-top: 3px; }
+  #textSettings .option { padding-block: 5px; }
+  #textSettings .field { padding-block: 3px 5px; }
   .option { padding: 7px 0; }
   .actions { padding-top: 10px; }
 }

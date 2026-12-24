@@ -97,8 +97,7 @@ button svg {
 }
 #status { margin: 0; }
 #status.error { color: var(--red); }
-#copyLatest[hidden] { display: none; }
-#copyLatest {
+#copyLatest, #showOriginal {
   padding: 1px 3px;
   background: none;
   color: var(--accent);
@@ -106,7 +105,7 @@ button svg {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-#copyLatest:hover { color: #3122a1; }
+#copyLatest:hover, #showOriginal:hover { color: #3122a1; }
 #shortcut { font-size: 12px; }
 kbd {
   display: inline-block;
@@ -135,6 +134,40 @@ textarea {
   caret-color: var(--accent);
 }
 textarea::placeholder { color: #72778d; }
+
+dialog {
+  width: min(420px, 100% - 32px);
+  padding: 18px;
+  border: 1px solid #d5d8e6;
+  border-radius: 18px;
+  color: inherit;
+  box-shadow: 0 10px 40px #22243b26;
+}
+dialog::backdrop { background: #16173159; }
+.dialogHeading { display: flex; justify-content: space-between; align-items: center; }
+.dialogHeading h2 { margin: 0; font-size: 18px; }
+#closeOriginal {
+  color: var(--muted);
+  background: transparent;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+#closeOriginal:hover { background: #eaeaf1; }
+#originalText {
+  display: block;
+  height: min(30vh, 172px);
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #f7f8fc;
+}
+#originalHint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+#originalDialog .actions button { padding: 8px 13px; font-size: 14px; }
+#copyOriginal { background: #efedff; color: #4938c5; }
+#copyOriginal:hover { background: #ddd9ff; }
+#restoreOriginal { background: var(--accent); color: white; }
+#restoreOriginal:enabled:hover { filter: brightness(.92); }
+#restoreOriginal:disabled { background: #eaeaf1; color: var(--muted); }
 
 footer {
   display: flex;

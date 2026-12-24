@@ -3,6 +3,8 @@ export function createTextSettings(label) {
   const model = document.querySelector('#textModel')
   const refresh = document.querySelector('#refreshModels')
   const status = document.querySelector('#textStatus')
+  const instructions = document.querySelector('#instructions')
+  const counter = document.querySelector('#instructionsCount')
   let revision = 0
 
   document.querySelector('#textTab').textContent = label('Text', 'Texto')
@@ -12,6 +14,12 @@ export function createTextSettings(label) {
     'Corrige la gramática y la puntuación y elimina muletillas.')
   document.querySelector('#textModelLabel').textContent = label('Local Ollama model', 'Modelo local de Ollama')
   refresh.textContent = label('Find models', 'Buscar modelos')
+  document.querySelector('#instructionsLabel').textContent = label('Custom instructions', 'Instrucciones personalizadas')
+  instructions.placeholder = label('Optional. Keep acronyms in uppercase.', 'Opcional. Mantén las siglas en mayúsculas.')
+  function count() {
+    counter.textContent = instructions.value.length + ' / ' + instructions.maxLength
+  }
+  instructions.addEventListener('input', count)
   const hint = label('Start Ollama with a text model on this PC.',
     'Inicia Ollama con un modelo de texto en este equipo.')
 
@@ -55,11 +63,14 @@ export function createTextSettings(label) {
     reset(values) {
       revision++
       improve.checked = values.improveText
+      instructions.value = values.instructions
+      count()
       refresh.disabled = false
       show([], values.textModel)
       status.textContent = values.textModel ? '' : hint
     },
     get enabled() { return improve.checked },
+    get instructions() { return instructions.value },
     get model() { return model.value }
   }
 }

@@ -37,6 +37,7 @@
         <p id="status" role="status"></p>
         <span id="shortcut" hidden aria-hidden="true"></span>
         <button id="copyLatest" type="button" hidden aria-live="polite"></button>
+        <button id="showOriginal" type="button" hidden aria-haspopup="dialog" aria-controls="originalDialog"></button>
       </div>
       <textarea id="transcript" lang="es" dir="auto" spellcheck="false"></textarea>
       <footer>
@@ -56,6 +57,20 @@
         </button>
       </footer>
     </main>
+    <dialog id="originalDialog" aria-labelledby="originalTitle" aria-describedby="originalHint">
+      <div class="dialogHeading">
+        <h2 id="originalTitle"></h2>
+        <button type="button" id="closeOriginal" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+      <textarea id="originalText" dir="auto" readonly aria-labelledby="originalTitle"></textarea>
+      <p id="originalHint"></p>
+      <div class="actions">
+        <button type="button" id="copyOriginal" aria-live="polite"></button>
+        <button type="button" id="restoreOriginal"></button>
+      </div>
+    </dialog>
     <main id="settings" hidden aria-labelledby="settingsTitle">
       <div class="settingsHeading">
         <h1 id="settingsTitle"></h1>
@@ -124,6 +139,11 @@
             <button type="button" id="refreshModels"></button>
           </div>
           <p id="textStatus" role="status"></p>
+        </div>
+        <div class="field instructionsField">
+          <label for="instructions" id="instructionsLabel"></label>
+          <span id="instructionsCount"></span>
+          <textarea id="instructions" rows="2" dir="auto" maxlength="500" spellcheck="false" aria-describedby="instructionsCount"></textarea>
         </div>
       </div>
       <template id="modelRow">

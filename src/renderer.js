@@ -1,5 +1,6 @@
 import { createRecording } from './recording.mjs'
 import { createSettings } from './settings.mjs'
+import { createOriginal } from './original.mjs'
 
 const spanish = navigator.language.startsWith('es')
 const label = (english, spanishText) => spanish ? spanishText : english
@@ -41,6 +42,7 @@ const messages = {
 let copyTimer
 let latest = ''
 const settings = createSettings(label, updateShortcut)
+const recovery = createOriginal(label, transcript, copyText)
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
 transcript.placeholder = label('Your transcript will appear here…', 'Tu transcripción aparecerá aquí…')
@@ -55,16 +57,16 @@ function updateCopy() {
 
 transcript.addEventListener('input', () => {
   latest = ''
-  if (!copyLatest.hidden) {
+  if (!record.disabled && !record.classList.contains('recording')) {
     copyLatest.hidden = true
     statusLine.classList.remove('error')
     statusLine.textContent = messages.idle
-    shortcutHint.hidden = !shortcutHint.childElementCount
+    shortcutHint.hidden = !shortcutHint.childElementCount || recovery.available
   }
   updateCopy()
 })
 
-async function copyText(text, buttonLabel) {
+async function copyText(text, buttonLabel, reset = updateCopy) {
   updateCopy()
   try {
     await window.dictation.copy(text)
@@ -72,7 +74,7 @@ async function copyText(text, buttonLabel) {
   } catch {
     buttonLabel.textContent = label('Copy failed', 'Error al copiar')
   }
-  copyTimer = setTimeout(updateCopy, 1800)
+  copyTimer = setTimeout(reset, 1800)
 }
 copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
 copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
@@ -86,9 +88,9 @@ function render(phase, { text, error, cancelled, delivery, original, fallback } 
   const manual = delivery === 'manual'
   const warning = Boolean(error || manual || fallback)
   const result = fallback ? (delivery ? delivery + 'Original' : 'fallback')
-    : delivery || (original && 'improved')
+    : delivery || (original ? 'improved' : phase)
   statusLine.classList.toggle('error', warning)
-  statusLine.textContent = cancelled ? messages.cancelled : messages[error || result || phase]
+  statusLine.textContent = cancelled ? messages.cancelled : messages[error || result]
   const notice = manual ? label('Open SpeechToText to copy the dictation.',
     'Abre SpeechToText para copiar el dictado.') : statusLine.textContent
   window.dictation.indicate(warning ? 'error' : phase, notice)
@@ -97,11 +99,13 @@ function render(phase, { text, error, cancelled, delivery, original, fallback } 
     latest = delivery ? text : ''
     const separator = transcript.value && !transcript.value.endsWith('\n') ? '\n' : ''
     transcript.value += separator + text
+    recovery.remember(original, text)
     transcript.scrollTop = transcript.scrollHeight
     updateCopy()
   }
+  recovery.setBusy(phase !== 'idle')
   copyLatest.hidden = !latest || phase !== 'idle' || Boolean(error)
-  shortcutHint.hidden = !shortcutHint.childElementCount || !copyLatest.hidden || record.disabled || warning
+  shortcutHint.hidden = !shortcutHint.childElementCount || !copyLatest.hidden || record.disabled || warning || recovery.available
 }
 
 const recording = createRecording(window.dictation, render)
@@ -119,7 +123,7 @@ function updateShortcut({ shortcut, registered }, keys) {
     statusLine.classList.remove('error')
   }
   shortcutHint.replaceChildren()
-  shortcutHint.hidden = !registered || !copyLatest.hidden || statusLine.classList.contains('error')
+  shortcutHint.hidden = !registered || !copyLatest.hidden || recovery.available || statusLine.classList.contains('error')
   record.removeAttribute('aria-keyshortcuts')
   if (!registered) return
   record.setAttribute('aria-keyshortcuts', shortcut)

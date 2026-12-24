@@ -10,9 +10,9 @@
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-[![Versión 0.0.5](https://img.shields.io/badge/versión-0.0.5-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
+[![Versión 0.1.0-alpha.1](https://img.shields.io/badge/versión-0.1.0--alpha.1-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
 
 </div>
 
@@ -95,7 +95,19 @@ Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo act
 2. Abre **Ajustes → Texto** y activa **Mejorar texto**. Usa **Buscar modelos** para actualizar la lista. Elige un modelo GGUF local y pulsa **Guardar**. Esta elección es independiente de Whisper.
 3. Prueba primero con **Grabar** para revisar el resultado. Si falta el modelo, la respuesta no es válida o la mejora tarda más de 15 segundos, la aplicación usa la transcripción original. Desactiva **Mejorar texto** para volver al dictado directo.
 
-SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase. El audio y el texto previo del editor quedan fuera de la solicitud.
+Usa **Instrucciones personalizadas** para indicar el estilo que prefieres. Por ejemplo, «Conserva los nombres de los productos». La aplicación guarda hasta 500 caracteres en tu perfil de Windows. Para eliminar las instrucciones, vacía el campo y guarda los cambios. Los modelos pequeños pueden ignorar indicaciones de mayúsculas o tono y cambiar el sentido de una frase. Revisa los textos importantes.
+
+<p align="center">
+  <img src="../assets/text-es.png" width="460" alt="Ajustes de texto con un modelo local de Ollama e instrucciones personalizadas" />
+</p>
+
+Si la corrección cambia la última frase, pulsa **Ver original**. **Copiar original** copia la frase sin modificar. **Restaurar** sustituye solo esa frase en SpeechToText. El texto que ya recibió otra aplicación queda intacto. Si editas el borrador, aún puedes copiar el original. El siguiente dictado con texto o el cierre completo de la aplicación lo borra de la memoria.
+
+<p align="center">
+  <img src="../assets/original-es.png" width="460" alt="Dictado original con los botones Copiar original y Restaurar" />
+</p>
+
+SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase y las instrucciones opcionales. El audio y el texto previo del editor quedan fuera de la solicitud. Si siempre recibes el original, comprueba que Ollama esté abierto, actualízalo y vuelve a elegir un modelo de chat local. Esta versión se probó con Ollama 0.40.25.
 
 ## Procesamiento local
 
@@ -115,6 +127,6 @@ En Windows, `npm start` compila el componente de entrada con el compilador de .N
 
 Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
-Ejecuta `npm run test:desktop` para comprobar los ajustes, la bandeja y la cancelación en Electron. La prueba usa un perfil independiente y micrófonos simulados.
+Ejecuta `npm run test:desktop` para comprobar los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
 
 Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde SpeechToText.

@@ -16,6 +16,8 @@ function preferences(values) {
     language: languages.includes(values?.language) ? values.language : 'es',
     textModel,
     improveText: values?.improveText === true && Boolean(textModel),
+    instructions: typeof values?.instructions === 'string' && values.instructions.length <= 500 &&
+      !values.instructions.includes('\0') ? values.instructions.trim() : '',
     microphoneId: typeof values?.microphoneId === 'string' && values.microphoneId.length <= 256
       ? values.microphoneId : '',
     shortcut: shortcuts.has(values?.shortcut) || values?.shortcut === '' ? values.shortcut : 'Control+Shift+Space'

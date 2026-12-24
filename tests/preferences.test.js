@@ -162,3 +162,17 @@ test('text improvement requires explicit opt-in and a local model, including aft
   assert.equal(readPreferences(file).textModel, textModel)
   assert.equal(readPreferences(file).improveText, false)
 })
+
+test('style instructions persist separately from temporary original and corrected phrases', t => {
+  const file = profile(t)
+  assert.equal(readPreferences(file).instructions, '')
+  savePreferences(file, {
+    instructions: '  Usa un tono formal.\nConserva las siglas.  ',
+    original: 'Private raw text', text: 'Private correction'
+  })
+  assert.equal(readPreferences(file).instructions, 'Usa un tono formal.\nConserva las siglas.')
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /Private/)
+  for (const instructions of [false, {}, 'no\0', 'a'.repeat(501)]) {
+    assert.equal(savePreferences(file, { instructions }).instructions, '')
+  }
+})

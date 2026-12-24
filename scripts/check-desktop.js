@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron')
+const { app, BrowserWindow, clipboard } = require('electron')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -16,13 +16,15 @@ let searches = 0
 let edits = 0
 let offline = false
 const raw = 'eh buenos días'
+let copied
+clipboard.writeText = text => { copied = text }
 require('../src/transcriber').transcribe = async () => raw
 global.fetch = async (url, init) => {
   if (offline) throw new Error('Ollama offline')
   if (url.endsWith('/show')) return Response.json({ details: { format: 'gguf' }, capabilities: ['completion'] })
   if (url.endsWith('/chat')) {
     const chat = JSON.parse(init.body)
-    assert.equal(chat.messages[1].content, raw)
+    assert.deepEqual(JSON.parse(chat.messages.at(-1).content), { text: raw, style: 'Keep names intact.' })
     edits++
     return Response.json({
       done: true, done_reason: 'stop',
@@ -82,7 +84,7 @@ async function check(window) {
   assert.equal(await run('window.dictation.getSettings().then(p => p.model)'), 'base')
   assert.equal(await run('language.value'), 'es')
   await run('recognitionTab.click(); models.querySelector("input:enabled").click(); language.value = "auto"; generalTab.click()')
-  await run('textTab.click(); improveText.click()')
+  await run('textTab.click(); improveText.click(); instructions.value = "Keep names intact."')
   await until('!textModel.disabled')
   await run('generalTab.click()')
   await until('microphone.length > 1')
@@ -97,6 +99,7 @@ async function check(window) {
   await run('openRecognition.click()')
   assert.equal(await run('textModel.value'), 'editor:latest')
   assert.equal(await run('improveText.checked'), true)
+  assert.equal(await run('instructions.value'), 'Keep names intact.')
   await until('microphone.selectedIndex === 1 && closeToTray.checked')
   assert.equal(await run('recognition.hidden'), false)
   assert.equal(await run('language.value'), 'auto')
@@ -114,11 +117,30 @@ async function check(window) {
   await dictate()
   assert.equal(edits, 1)
   assert.equal(await run('transcript.value'), 'Draft\nBuenos días.')
+  await run('showOriginal.click()')
+  assert.equal(await run('originalDialog.open && originalText.value'), raw)
+  await run('copyOriginal.click()')
+  assert.equal(copied, raw)
+  await run('restoreOriginal.click()')
+  assert.equal(await run('transcript.value'), 'Draft\n' + raw)
+  assert.ok(await run('showOriginal.hidden && !originalDialog.open'))
+  await dictate()
+  await run('transcript.value = "Manual edit"; transcript.dispatchEvent(new Event("input")); showOriginal.click()')
+  assert.ok(await run('originalDialog.open && restoreOriginal.disabled && !copyOriginal.disabled'))
+  await run('closeOriginal.click()')
+  assert.equal(await run('transcript.value'), 'Manual edit')
   offline = true
   await dictate()
-  assert.equal(await run('transcript.value'), 'Draft\nBuenos días.\n' + raw)
+  assert.equal(await run('transcript.value'), 'Manual edit\n' + raw)
+  assert.ok(await run('showOriginal.hidden'))
   assert.match(await run('document.querySelector("#status").textContent'), /original/i)
-  console.log('PASS preferences, tray, background cancellation, local editing and offline fallback')
+  await run('openSettings.click(); textTab.click(); improveText.click(); saveSettings.click()')
+  await until('settings.hidden')
+  offline = false
+  await dictate()
+  assert.equal(edits, 2)
+  assert.equal(await run('transcript.value'), 'Manual edit\n' + raw + '\n' + raw)
+  console.log('PASS settings, tray, cancellation, local edits, recovery, offline fallback and direct dictation')
   app.quit()
 }
 
