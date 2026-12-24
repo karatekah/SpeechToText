@@ -7,6 +7,10 @@ export function createRecording(engine, onChange) {
     onChange(next, result)
   }
 
+  engine.onImproving?.(() => {
+    if (phase === 'transcribing') change('improving')
+  })
+
   function release() {
     if (!recorder) return
     recorder.ondataavailable = null

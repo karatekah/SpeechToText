@@ -147,3 +147,18 @@ test('a local text model is optional, independent of Whisper and limited to loca
     assert.equal(savePreferences(file, { textModel }).textModel, '')
   }
 })
+
+test('text improvement requires explicit opt-in and a local model, including after restart', t => {
+  const file = profile(t)
+  assert.equal(readPreferences(file).improveText, false)
+  const textModel = 'editor:latest'
+  for (const values of [{ improveText: true }, { textModel }, { textModel, improveText: 'true' },
+    { textModel: 'large:cloud', improveText: true }]) {
+    assert.equal(savePreferences(file, values).improveText, false)
+  }
+  savePreferences(file, { textModel, improveText: true })
+  assert.equal(readPreferences(file).improveText, true)
+  savePreferences(file, { ...readPreferences(file), improveText: false })
+  assert.equal(readPreferences(file).textModel, textModel)
+  assert.equal(readPreferences(file).improveText, false)
+})

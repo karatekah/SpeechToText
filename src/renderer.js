@@ -20,6 +20,11 @@ const messages = {
   recording: label('Recording…', 'Grabando…'),
   cancelled: label('Recording cancelled', 'Grabación cancelada'),
   transcribing: label('Transcribing…', 'Transcribiendo…'),
+  improving: label('Improving text…', 'Mejorando texto…'),
+  improved: label('Text improved', 'Texto mejorado'),
+  fallback: label('Could not improve text. Original kept.', 'Sin mejora. Se conservó el original.'),
+  sentOriginal: label('Original sent without edits', 'Original enviado sin mejorar'),
+  manualOriginal: label('Original ready. Insertion unconfirmed.', 'Original listo. Inserción sin confirmar.'),
   sent: label('Dictation sent', 'Dictado enviado'),
   manual: label('Insertion not confirmed', 'Inserción sin confirmar'),
   empty: label('No speech detected. Try again.', 'No se detectó voz. Vuelve a intentarlo.'),
@@ -72,18 +77,21 @@ async function copyText(text, buttonLabel) {
 copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
 copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 
-function render(phase, { text, error, cancelled, delivery } = {}) {
+function render(phase, { text, error, cancelled, delivery, original, fallback } = {}) {
   settings.setBusy(phase !== 'idle')
   const active = phase === 'recording'
   record.disabled = phase !== 'idle' && !active
   record.classList.toggle('recording', active)
   caption.textContent = active ? label('Stop', 'Detener') : label('Record', 'Grabar')
   const manual = delivery === 'manual'
-  statusLine.classList.toggle('error', Boolean(error) || manual)
-  statusLine.textContent = cancelled ? messages.cancelled : messages[error || delivery || phase]
+  const warning = Boolean(error || manual || fallback)
+  const result = fallback ? (delivery ? delivery + 'Original' : 'fallback')
+    : delivery || (original && 'improved')
+  statusLine.classList.toggle('error', warning)
+  statusLine.textContent = cancelled ? messages.cancelled : messages[error || result || phase]
   const notice = manual ? label('Open SpeechToText to copy the dictation.',
     'Abre SpeechToText para copiar el dictado.') : statusLine.textContent
-  window.dictation.indicate(error || manual ? 'error' : phase, notice)
+  window.dictation.indicate(warning ? 'error' : phase, notice)
 
   if (text) {
     latest = delivery ? text : ''
@@ -93,7 +101,7 @@ function render(phase, { text, error, cancelled, delivery } = {}) {
     updateCopy()
   }
   copyLatest.hidden = !latest || phase !== 'idle' || Boolean(error)
-  shortcutHint.hidden = !shortcutHint.childElementCount || !copyLatest.hidden || record.disabled || Boolean(error)
+  shortcutHint.hidden = !shortcutHint.childElementCount || !copyLatest.hidden || record.disabled || warning
 }
 
 const recording = createRecording(window.dictation, render)

@@ -89,7 +89,13 @@ Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo act
 
 ### Texto
 
-Para el procesamiento opcional de texto, inicia [Ollama para Windows](https://ollama.com/download/windows) con un modelo de texto local. Por ejemplo, ejecuta `ollama pull qwen2.5:0.5b` en PowerShell con conexión a internet. En **Ajustes → Texto**, pulsa **Buscar modelos**, elige un modelo GGUF local y pulsa **Guardar**. Esta elección es independiente del modelo de Whisper.
+**Mejorar texto** viene desactivado. Al activarlo, un modelo local corrige la gramática y la puntuación y elimina muletillas antes de que la frase llegue al editor o al campo activo.
+
+1. Inicia una versión reciente de [Ollama para Windows](https://ollama.com/download/windows). Descarga un modelo de chat local. Por ejemplo, ejecuta `ollama pull qwen2.5:0.5b` en PowerShell con conexión a internet.
+2. Abre **Ajustes → Texto** y activa **Mejorar texto**. Usa **Buscar modelos** para actualizar la lista. Elige un modelo GGUF local y pulsa **Guardar**. Esta elección es independiente de Whisper.
+3. Prueba primero con **Grabar** para revisar el resultado. Si falta el modelo, la respuesta no es válida o la mejora tarda más de 15 segundos, la aplicación usa la transcripción original. Desactiva **Mejorar texto** para volver al dictado directo.
+
+SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase. El audio y el texto previo del editor quedan fuera de la solicitud.
 
 ## Procesamiento local
 

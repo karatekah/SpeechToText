@@ -13,7 +13,22 @@ app.commandLine.appendSwitch('use-fake-device-for-media-stream')
 
 // Never inspect the user's real model library or send test text to a running server.
 let searches = 0
-global.fetch = async url => {
+let edits = 0
+let offline = false
+const raw = 'eh buenos días'
+require('../src/transcriber').transcribe = async () => raw
+global.fetch = async (url, init) => {
+  if (offline) throw new Error('Ollama offline')
+  if (url.endsWith('/show')) return Response.json({ details: { format: 'gguf' }, capabilities: ['completion'] })
+  if (url.endsWith('/chat')) {
+    const chat = JSON.parse(init.body)
+    assert.equal(chat.messages[1].content, raw)
+    edits++
+    return Response.json({
+      done: true, done_reason: 'stop',
+      message: { role: 'assistant', content: JSON.stringify({ text: 'Buenos días.' }) }
+    })
+  }
   assert.equal(url, 'http://127.0.0.1:11434/api/tags')
   searches++
   return Response.json({ models: [{ name: 'editor:latest', details: { format: 'gguf' } }] })
@@ -29,11 +44,20 @@ async function check(window) {
     assert.fail('Timed out waiting for ' + condition)
   }
 
+  async function dictate() {
+    await run('record.click()')
+    await until('record.classList.contains("recording")')
+    await delay(700)
+    await run('record.click()')
+    await until('!openSettings.disabled')
+  }
+
   await until('!openSettings.disabled')
   await run('transcript.value = "Draft"; openSettings.click()')
   await run('generalTab.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft"}))')
   assert.ok(await run('!textSettings.hidden && textModel.disabled && document.activeElement === textTab'))
   assert.equal(searches, 0)
+  assert.equal(await run('improveText.checked'), false)
   await run('refreshModels.click()')
   await until('!textModel.disabled && textModel.value === "editor:latest"')
   assert.equal(searches, 1)
@@ -58,7 +82,7 @@ async function check(window) {
   assert.equal(await run('window.dictation.getSettings().then(p => p.model)'), 'base')
   assert.equal(await run('language.value'), 'es')
   await run('recognitionTab.click(); models.querySelector("input:enabled").click(); language.value = "auto"; generalTab.click()')
-  await run('textTab.click(); refreshModels.click()')
+  await run('textTab.click(); improveText.click()')
   await until('!textModel.disabled')
   await run('generalTab.click()')
   await until('microphone.length > 1')
@@ -72,6 +96,7 @@ async function check(window) {
   assert.equal(await run('transcript.value'), 'Draft')
   await run('openRecognition.click()')
   assert.equal(await run('textModel.value'), 'editor:latest')
+  assert.equal(await run('improveText.checked'), true)
   await until('microphone.selectedIndex === 1 && closeToTray.checked')
   assert.equal(await run('recognition.hidden'), false)
   assert.equal(await run('language.value'), 'auto')
@@ -85,7 +110,15 @@ async function check(window) {
   await indicator.webContents.executeJavaScript('document.querySelector("button").click()')
   await until('!openSettings.disabled')
   assert.equal(await run('transcript.value'), 'Draft')
-  console.log('PASS model and language settings, tray restore, draft retention and background cancellation')
+  app.emit('second-instance')
+  await dictate()
+  assert.equal(edits, 1)
+  assert.equal(await run('transcript.value'), 'Draft\nBuenos días.')
+  offline = true
+  await dictate()
+  assert.equal(await run('transcript.value'), 'Draft\nBuenos días.\n' + raw)
+  assert.match(await run('document.querySelector("#status").textContent'), /original/i)
+  console.log('PASS preferences, tray, background cancellation, local editing and offline fallback')
   app.quit()
 }
 

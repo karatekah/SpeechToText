@@ -130,6 +130,13 @@ export function createSettings(label, onShortcut) {
     if (!panel.hidden && event.key === 'Escape' && !event.isComposing) close()
   })
   save.addEventListener('click', async () => {
+    if (textSettings.enabled && !textSettings.model) {
+      showTab(tabs[2])
+      error.textContent = label('Choose a model or turn off Improve text.',
+        'Elige un modelo o desactiva Mejorar texto.')
+      error.scrollIntoView({ block: 'nearest' })
+      return
+    }
     save.disabled = true
     try {
       const shortcut = modifiers.value ? modifiers.value + '+' + key.value : ''
@@ -138,6 +145,7 @@ export function createSettings(label, onShortcut) {
         model: recognition.model,
         language: recognition.language,
         textModel: textSettings.model,
+        improveText: textSettings.enabled,
         autoInsert: autoInsert.checked,
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked

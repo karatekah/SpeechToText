@@ -1,4 +1,4 @@
-function createDictation(input, transcribe) {
+function createDictation(input, transcribe, improve) {
   let active
 
   // The first command owns the destination and settings until the take ends.
@@ -10,6 +10,7 @@ function createDictation(input, transcribe) {
   }
 
   function reset() {
+    active?.processing?.abort()
     if (active?.target) input.clear()
     active = undefined
   }
@@ -17,9 +18,26 @@ function createDictation(input, transcribe) {
   async function finish(samples) {
     const take = active
     const text = await transcribe(samples, take?.options)
-    if (!text || !take?.target) return { text }
-    const sent = await take.target && active === take && await input.insert(text).catch(() => false)
-    return { text, delivery: sent ? 'sent' : 'manual' }
+    const result = { text }
+    if (!text) return result
+    if (take?.options?.improveText && active === take) {
+      take.processing = new AbortController()
+      try {
+        const edited = await improve(text, take.options, take.processing.signal)
+        if (!edited?.trim()) result.fallback = true
+        else if (edited !== text) {
+          result.text = edited
+          result.original = text
+        }
+      } catch {
+        result.fallback = true
+      }
+    }
+    if (take?.target) {
+      const sent = await take.target && active === take && await input.insert(result.text).catch(() => false)
+      result.delivery = sent ? 'sent' : 'manual'
+    }
+    return result
   }
 
   return { start, reset, finish }

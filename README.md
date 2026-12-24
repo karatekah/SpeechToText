@@ -89,7 +89,13 @@ To reclaim disk space, select **Remove** and confirm. To remove the active model
 
 ### Text
 
-For optional text processing, start [Ollama for Windows](https://ollama.com/download/windows) with a local text model. For example, run `ollama pull qwen2.5:0.5b` in PowerShell while online. In **Settings → Text**, select **Find models**, choose a local GGUF model and press **Save**. This choice is independent of the Whisper model.
+**Improve text** is off by default. When enabled, a local model corrects grammar and punctuation and removes filler words before the new phrase reaches the editor or the active field.
+
+1. Start a recent version of [Ollama for Windows](https://ollama.com/download/windows). Download a local chat model, for example with `ollama pull qwen2.5:0.5b` in PowerShell while online.
+2. Open **Settings → Text** and turn on **Improve text**. Use **Find models** to refresh the list. Select your local GGUF model and press **Save**. This choice is independent of Whisper.
+3. Try **Record** first to check the result. If the model is missing, returns an unusable reply or takes longer than 15 seconds, the app uses the original transcript. Turn off **Improve text** to return to direct dictation.
+
+SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase. Audio and previous editor text stay out of the request.
 
 ## Local processing
 

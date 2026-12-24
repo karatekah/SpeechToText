@@ -8,12 +8,14 @@ const keys = ['Space', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
 const shortcuts = new Set(modifiers.flatMap(combo => keys.map(key => combo + '+' + key)))
 
 function preferences(values) {
+  const textModel = localName(values?.textModel) ? values.textModel : ''
   return {
     autoInsert: values?.autoInsert === true,
     closeToTray: values?.closeToTray === true,
     model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
     language: languages.includes(values?.language) ? values.language : 'es',
-    textModel: localName(values?.textModel) ? values.textModel : '',
+    textModel,
+    improveText: values?.improveText === true && Boolean(textModel),
     microphoneId: typeof values?.microphoneId === 'string' && values.microphoneId.length <= 256
       ? values.microphoneId : '',
     shortcut: shortcuts.has(values?.shortcut) || values?.shortcut === '' ? values.shortcut : 'Control+Shift+Space'

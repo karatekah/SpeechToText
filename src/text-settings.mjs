@@ -1,10 +1,15 @@
 export function createTextSettings(label) {
+  const improve = document.querySelector('#improveText')
   const model = document.querySelector('#textModel')
   const refresh = document.querySelector('#refreshModels')
   const status = document.querySelector('#textStatus')
   let revision = 0
 
   document.querySelector('#textTab').textContent = label('Text', 'Texto')
+  document.querySelector('#improveTitle').textContent = label('Improve text', 'Mejorar texto')
+  document.querySelector('#improveHelp').textContent = label(
+    'Fix grammar and punctuation and remove filler words.',
+    'Corrige la gramática y la puntuación y elimina muletillas.')
   document.querySelector('#textModelLabel').textContent = label('Local Ollama model', 'Modelo local de Ollama')
   refresh.textContent = label('Find models', 'Buscar modelos')
   const hint = label('Start Ollama with a text model on this PC.',
@@ -12,7 +17,11 @@ export function createTextSettings(label) {
 
   function show(names, selected) {
     model.replaceChildren()
-    if (selected && !names.includes(selected)) model.add(new Option(selected, selected))
+    if (selected && !names.includes(selected)) {
+      const saved = new Option(selected, selected)
+      saved.disabled = true
+      model.add(saved)
+    }
     for (const name of names) model.add(new Option(name, name))
     if (selected) model.value = selected
     if (!model.length) model.add(new Option(label('No model', 'Sin modelo'), ''))
@@ -38,14 +47,19 @@ export function createTextSettings(label) {
   }
 
   refresh.addEventListener('click', search)
+  improve.addEventListener('change', () => {
+    if (improve.checked && model.disabled && !refresh.disabled) search()
+  })
   model.addEventListener('change', () => { status.textContent = '' })
   return {
     reset(values) {
       revision++
+      improve.checked = values.improveText
       refresh.disabled = false
       show([], values.textModel)
       status.textContent = values.textModel ? '' : hint
     },
+    get enabled() { return improve.checked },
     get model() { return model.value }
   }
 }

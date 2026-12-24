@@ -51,7 +51,10 @@ async function start() {
 
   const input = openInput()
   const ollama = createOllama()
-  const dictation = createDictation(input, transcribe)
+  const dictation = createDictation(input, transcribe, (text, options, signal) => {
+    page.send('dictation:improving')
+    return ollama.improve(text, options, signal)
+  })
   const preferencesFile = path.join(app.getPath('userData'), 'preferences.json')
   page.ipc.handle('dictation:transcribe', (_, samples) => dictation.finish(samples))
   page.ipc.handle('dictation:copy', (_, text) => {

@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('dictation', {
   onProgress: callback => ipcRenderer.on('models:progress', (_, id, percent) => callback(id, percent)),
   prepare: () => ipcRenderer.invoke('dictation:prepare'),
   transcribe: samples => ipcRenderer.invoke('dictation:transcribe', samples),
+  onImproving: callback => ipcRenderer.on('dictation:improving', () => callback()),
   indicate: (phase, message) => ipcRenderer.send('indicator:update', phase, message),
   onCancel: callback => ipcRenderer.on('dictation:cancel', () => callback()),
   onToggle: callback => ipcRenderer.on('dictation:toggle', () => callback()),

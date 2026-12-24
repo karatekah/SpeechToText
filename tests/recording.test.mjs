@@ -111,6 +111,31 @@ test('a blocked insertion keeps the latest dictation available for manual copy',
   assert.deepEqual(await done.promise, result)
 })
 
+test('text editing is part of the same take and cannot start a second recording', async () => {
+  const track = microphone()
+  const done = Promise.withResolvers()
+  const phases = []
+  let improving
+  const recording = createRecording({
+    prepare: async () => ({ ready: true }),
+    onImproving(callback) { improving = callback },
+    transcribe: async () => {
+      improving()
+      recording.toggle()
+      return { text: 'Hola.', original: 'eh hola' }
+    }
+  }, (phase, result) => {
+    phases.push(phase)
+    if (phase === 'idle') done.resolve(result)
+  })
+  await recording.toggle()
+  recording.toggle()
+  assert.deepEqual(await done.promise, { text: 'Hola.', original: 'eh hola' })
+  improving()
+  assert.equal(track.readyState, 'ended')
+  assert.deepEqual(phases, ['starting', 'recording', 'transcribing', 'improving', 'idle'])
+})
+
 test('each take opens only the selected microphone and can return to the system default', async () => {
   const track = microphone()
   const requests = []

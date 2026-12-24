@@ -75,3 +75,66 @@ test('the first command selects the recognition model for the entire take', asyn
   dictation.start(false, { model: 'small' })
   assert.equal((await dictation.finish()).text, 'small')
 })
+
+const enhanced = { improveText: true, textModel: 'editor:latest' }
+
+test('direct dictation and silence skip text processing entirely', async () => {
+  let calls = 0
+  const dictation = createDictation({}, async text => text, async () => { calls++ })
+  dictation.start(false, { ...enhanced, improveText: false })
+  assert.deepEqual(await dictation.finish('Eh, hola'), { text: 'Eh, hola' })
+  dictation.reset()
+  dictation.start(false, enhanced)
+  assert.deepEqual(await dictation.finish(''), { text: '' })
+  assert.equal(calls, 0)
+})
+
+test('only the new phrase goes to the selected editor and Windows receives its result once', async () => {
+  const messages = []
+  const sent = []
+  const input = {
+    capture: async () => true,
+    insert: async text => { sent.push(text); return true }
+  }
+  const dictation = createDictation(input, async () => 'eh hola', async (text, options) => {
+    messages.push([text, options.textModel])
+    return 'Hola.'
+  })
+  dictation.start(true, enhanced)
+  dictation.start(false, { improveText: false })
+  assert.deepEqual(await dictation.finish(), { text: 'Hola.', original: 'eh hola', delivery: 'sent' })
+  assert.deepEqual(messages, [['eh hola', 'editor:latest']])
+  assert.deepEqual(sent, ['Hola.'])
+})
+
+test('an unavailable editor or empty reply preserves the exact transcript for manual recovery', async () => {
+  for (const improve of [async () => { throw new Error('timeout') }, async () => '  ']) {
+    const input = { capture: async () => false }
+    const dictation = createDictation(input, async () => '¡Ah, sí!', improve)
+    dictation.start(true, enhanced)
+    assert.deepEqual(await dictation.finish(), { text: '¡Ah, sí!', fallback: true, delivery: 'manual' })
+  }
+})
+
+test('a delayed correction cannot be inserted into a new destination', { timeout: 2000 }, async () => {
+  const pending = Promise.withResolvers()
+  const started = Promise.withResolvers()
+  const sent = []
+  const input = {
+    capture: async () => true,
+    insert: async text => { sent.push(text); return true },
+    clear() {}
+  }
+  const dictation = createDictation(input, async () => 'hola', async () => {
+    started.resolve()
+    return pending.promise
+  })
+  dictation.start(true, enhanced)
+  const first = dictation.finish()
+  await started.promise
+  dictation.reset()
+  dictation.start(true, enhanced)
+  pending.resolve('Hola.')
+  assert.equal((await first).delivery, 'manual')
+  assert.deepEqual(sent, [])
+})
