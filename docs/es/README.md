@@ -10,7 +10,7 @@
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-[![Versión 0.1.0-beta.1](https://img.shields.io/badge/versión-0.1.0--beta.1-5546d7?style=flat-square)](../../package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
+[![Versión 1.0.0](https://img.shields.io/badge/versión-1.0.0-5546d7?style=flat-square)](RELEASES.md) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
 
 [Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
 
@@ -19,6 +19,22 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 ---
 
 ## Inicio rápido
+
+### Instalar en Windows 11 x64
+
+1. En [GitHub Releases](https://github.com/karatekah/SpeechToText/releases), busca **v1.0.0** y descarga **SpeechToText-1.0.0-win-x64.exe** y su archivo **.sha256**. Consulta las [notas de la versión](RELEASES.md).
+2. Comprueba la descarga con PowerShell desde la carpeta de descargas. El instalador no está firmado. Compara el valor con el publicado antes de abrirlo.
+3. Ejecuta el instalador con tu cuenta de Windows. Al finalizar, deja marcada la opción de abrir Ajustes. Elige el micrófono y el atajo o conserva la configuración inicial. Pulsa **Guardar**.
+4. Abre SpeechToText desde Inicio y sigue el [primer dictado](#primer-dictado). Whisper Base está incluido. El dictado funciona sin internet, Node.js ni Ollama.
+
+```powershell
+Get-FileHash .\SpeechToText-1.0.0-win-x64.exe -Algorithm SHA256
+Get-Content .\SpeechToText-1.0.0-win-x64.exe.sha256
+```
+
+Para actualizar, sal primero desde la bandeja. Para desinstalar, usa **Configuración de Windows → Aplicaciones → Aplicaciones instaladas**. Tus preferencias y los modelos adicionales pueden permanecer en el equipo.
+
+### Ejecutar desde el código fuente
 
 Necesitas **Windows 11 x64**, **Node.js 24** con npm, Git y un micrófono. Ejecuta estos comandos en PowerShell.
 
@@ -134,13 +150,15 @@ La aplicación no guarda grabaciones ni historial. **Copia el texto que necesite
 
 El componente de Windows verifica la ventana y el campo activos. Usa el control de edición nativo o la entrada de teclado Unicode y conserva el portapapeles incluso si copias algo durante la transcripción. Solo los botones de copia modifican el portapapeles. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
 
-- **¿Falta el modelo o está dañado?** Vuelve a descargarlo en **Ajustes → Reconocimiento**. Si falta el motor, ejecuta `npm run setup` de nuevo.
+- **¿Falta el modelo o está dañado?** Vuelve a descargarlo en **Ajustes → Reconocimiento**. Si falta el motor, reinstala la aplicación o, si trabajas desde el código fuente, ejecuta `npm run setup` de nuevo.
 - **¿No funciona el micrófono?** Revisa la entrada seleccionada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.
 - **¿Atajo no disponible?** Usa **Grabar** y **Detener**. Elige otro atajo o libera la combinación en la otra aplicación y pulsa **Guardar** en Ajustes para volver a intentarlo.
 
 ## Compilar el instalador de Windows
 
 Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias y cancela tres grabaciones. Para medir también la transcripción, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
+
+Después de las pruebas, ejecuta `npm run release:prepare`. Verifica los enlaces locales y la suma del instalador y prepara las notas bilingües para GitHub en `dist/` sin publicar.
 
 ## Pruebas
 

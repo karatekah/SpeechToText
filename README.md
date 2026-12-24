@@ -10,7 +10,7 @@
 
 Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-[![Version 0.1.0-beta.1](https://img.shields.io/badge/version-0.1.0--beta.1-5546d7?style=flat-square)](package.json) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Node.js 24](https://img.shields.io/badge/Node.js-24-256b56?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
+[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-5546d7?style=flat-square)](docs/RELEASES.md) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
 
 [Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Improve text](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
 
@@ -19,6 +19,22 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 ---
 
 ## Quick start
+
+### Install on Windows 11 x64
+
+1. Find **v1.0.0** on [GitHub Releases](https://github.com/karatekah/SpeechToText/releases) and download **SpeechToText-1.0.0-win-x64.exe** and its **.sha256** file. See the [release notes](docs/RELEASES.md).
+2. In the download folder, check the files with PowerShell. The installer is unsigned. Compare the hash with the published value before opening it.
+3. Run the installer under your Windows account. Leave the option to open Settings selected. Choose a microphone and shortcut or keep the defaults. Select **Save**.
+4. Launch SpeechToText from Start and try your [first dictation](#first-dictation). Whisper Base is bundled. Dictation works offline without Node.js or Ollama.
+
+```powershell
+Get-FileHash .\SpeechToText-1.0.0-win-x64.exe -Algorithm SHA256
+Get-Content .\SpeechToText-1.0.0-win-x64.exe.sha256
+```
+
+Quit from the tray before upgrading. To uninstall, open **Windows Settings → Apps → Installed apps**. Preferences and extra model downloads may remain on the PC.
+
+### Run from source
 
 Use **Windows 11 x64**, **Node.js 24** with npm, Git and a microphone. Run these commands in PowerShell.
 
@@ -134,13 +150,15 @@ The app saves no recordings or transcript history. **Copy any text you need befo
 
 The Windows helper checks the foreground window and focused field. It uses the native edit control or Unicode keyboard input, leaving the clipboard untouched even if you copy something during transcription. Only the copy buttons write to the clipboard. Password fields, read-only controls and apps that do not expose an editable field are excluded.
 
-- **Missing or damaged model?** Download it again in **Settings → Recognition**. If the engine is missing, run `npm run setup` again.
+- **Missing or damaged model?** Download it again in **Settings → Recognition**. If the engine is missing, reinstall the app or, for a source checkout, run `npm run setup` again.
 - **Microphone unavailable?** Check the selected input and enable microphone access for desktop apps in Windows privacy settings.
 - **Shortcut unavailable?** Use **Record** and **Stop**. Choose a different shortcut or release it in the other app and press **Save** in Settings to try again.
 
 ## Build the Windows installer
 
 After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries. The smoke test launches the packaged app with a temporary profile, simulated microphone and a loopback debugging port. It measures startup, checks preferences and cancels three recordings. To measure transcription too, set the SPEECH_TEST_WAV environment variable to the path of a disposable speech sample of roughly five seconds before running the test.
+
+Run `npm run release:prepare` after testing. It checks the local documentation links and installer checksum, then writes bilingual GitHub release notes to `dist/` without publishing.
 
 ## Tests
 

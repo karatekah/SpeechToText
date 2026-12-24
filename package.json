@@ -10,6 +10,7 @@
     "prestart": "node scripts/build-input.js",
     "start": "electron .",
     "test": "node --test",
+    "release:prepare": "node scripts/prepare-release.mjs",
     "test:installer": "node scripts/check-installer.mjs",
     "test:desktop": "node scripts/build-input.js && electron scripts/check-desktop.js",
     "test:windows": "node scripts/build-input.js --test"
