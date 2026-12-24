@@ -20,9 +20,9 @@
         <span></span>
       </button>
     </header>
-    <main id="editor">
+    <main id="editor" aria-busy="false">
       <div class="controls">
-        <button id="record" type="button">
+        <button id="record" type="button" aria-describedby="status">
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <g id="mic">
               <rect x="9" y="2" width="6" height="13" rx="3"/>
@@ -58,7 +58,7 @@
         </button>
       </footer>
     </main>
-    <dialog id="assistantDialog" aria-labelledby="assistantTitle">
+    <dialog id="assistantDialog" aria-labelledby="assistantTitle" aria-describedby="assistantStatus">
       <div class="dialogHeading">
         <h2 id="assistantTitle"></h2>
         <button id="voice" type="button"></button>

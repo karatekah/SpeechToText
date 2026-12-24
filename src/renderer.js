@@ -40,6 +40,7 @@ const messages = {
   engine: label('Transcription failed. Repair the engine with “npm run setup”.',
     'Falló la transcripción. Repara el motor con «npm run setup».')
 }
+let returnToRecord = false
 let copyTimer
 let latest = ''
 const settings = createSettings(label, updateShortcut)
@@ -84,8 +85,14 @@ function render(phase, { text, error, cancelled, delivery, original, fallback } 
   settings.setBusy(phase !== 'idle')
   document.querySelector('#assistant').disabled = phase !== 'idle'
   const active = phase === 'recording'
+  if (document.activeElement === record) returnToRecord = true
+  document.querySelector('#editor').setAttribute('aria-busy', String(phase === 'transcribing' || phase === 'improving'))
   record.disabled = phase !== 'idle' && !active
   record.classList.toggle('recording', active)
+  if (!record.disabled && returnToRecord) {
+    if (document.activeElement === document.body) record.focus({ preventScroll: true })
+    returnToRecord = false
+  }
   caption.textContent = active ? label('Stop', 'Detener') : label('Record', 'Grabar')
   const manual = delivery === 'manual'
   const warning = Boolean(error || manual || fallback)

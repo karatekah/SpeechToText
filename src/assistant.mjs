@@ -37,6 +37,10 @@ export function createAssistant(label, transcript, messages) {
     if (result.text) command.value = result.text
     generate.disabled = busy || !command.value.trim()
     status.textContent = result.error ? messages[result.error] : busy ? messages[phase] : hint
+    if (document.activeElement === document.body || document.activeElement === dialog) {
+      if (recording) voice.focus()
+      else if (!busy) command.focus()
+    }
     api.indicate(phase, status.textContent)
   })
 
@@ -137,6 +141,10 @@ export function createAssistant(label, transcript, messages) {
       hint = values.assistantRegistered ? label('Ctrl + Shift + Enter', 'Ctrl + Mayús + Intro')
         : values.assistantShortcut ? label('Shortcut unavailable. Use Speak.', 'Atajo ocupado. Usa Hablar.')
         : label('Voice instruction', 'Instrucción de voz')
+      if (values.assistantRegistered) button.setAttribute('aria-keyshortcuts', 'Control+Shift+Enter')
+      else button.removeAttribute('aria-keyshortcuts')
+      if (!values.textModel) hint = label('First choose a local model in Settings → Text.',
+        'Primero elige un modelo local en Ajustes → Texto.')
       button.title = hint
     }
   }

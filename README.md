@@ -55,6 +55,8 @@ The controls appear in Spanish on Spanish systems and in English elsewhere. To c
 
 ## Settings
 
+Use **Tab** to move between controls. In the tab bar, use **←**, **→**, **Home** or **End**. Windows contrast themes use native checkboxes and an underlined active tab.
+
 Open **Settings** between recordings. Turn off **Automatic insertion** to keep shortcut dictation in the editor. **Save** applies your changes immediately. **Cancel** or **Esc** discards them. Preferences stay in your local Windows profile.
 
 Use **Dictation shortcut** to choose a new combination or disable the shortcut. The reset arrow restores **Ctrl + Shift + Space**. If Windows rejects a new shortcut, your previous settings stay in effect.

@@ -221,7 +221,9 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
 [role="switch"]:checked { background: var(--accent); }
 [role="switch"]:checked::before { margin-left: auto; }
 @media (forced-colors: active) {
-  [role="switch"]::before { background: ButtonText; }
+  [role="switch"] { appearance: auto; width: 22px; height: 22px; }
+  [role="switch"]::before { display: none; }
+  [role="tab"][aria-selected="true"] { text-decoration: underline; }
 }
 #settingsError { color: var(--red); margin: 12px 0 0; }
 #settingsError:empty { display: none; }

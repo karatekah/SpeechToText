@@ -55,6 +55,8 @@ Los controles aparecen en español si el sistema está en español. En otros idi
 
 ## Ajustes
 
+Usa **Tab** para recorrer los controles. En la barra de pestañas puedes usar **←**, **→**, **Inicio** o **Fin**. Los temas de contraste de Windows muestran casillas nativas y subrayan la pestaña activa.
+
 Abre **Ajustes** entre grabaciones. Desactiva **Escritura automática** para que el dictado con el atajo quede solo en el editor. **Guardar** aplica los cambios de inmediato. **Cancelar** o **Esc** los descarta. Las preferencias quedan en tu perfil local de Windows.
 
 En **Atajo de dictado** elige otra combinación o desactiva el atajo. La flecha de restablecimiento recupera **Ctrl + Mayús + Espacio**. Si Windows rechaza el nuevo atajo, se mantienen tus ajustes anteriores.

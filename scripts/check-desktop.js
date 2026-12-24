@@ -73,6 +73,7 @@ async function check(window) {
   }
 
   await until('!openSettings.disabled')
+  assert.ok(await run('record.getAttribute("aria-describedby") === "status"'))
   await run('transcript.value = "Draft"; openSettings.click()')
   await run('generalTab.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft"}))')
   assert.ok(await run('!textSettings.hidden && textModel.disabled && document.activeElement === textTab'))
@@ -160,6 +161,7 @@ async function check(window) {
   assert.equal(await run('transcript.value'), 'Manual edit\n' + raw + '\n' + raw)
   await run('openSettings.click(); textTab.click(); assistantKey.click(); saveSettings.click()')
   await until('settings.hidden')
+  assert.equal(await run('assistant.getAttribute("aria-keyshortcuts")'), 'Control+Shift+Enter')
   await run('transcript.value = "A hola B"; transcript.setSelectionRange(2,6)')
   toggleAssistant()
   await until('assistantDialog.open && command.disabled && !voice.disabled')
@@ -167,6 +169,7 @@ async function check(window) {
   toggleAssistant()
   await until('!command.disabled && command.value.length > 0')
   assert.equal(await run('command.value'), raw)
+  assert.equal(await run('assistantDialog.getAttribute("aria-describedby")'), 'assistantStatus')
   await run('generate.click()')
   await until('!proposal.hidden')
   assert.deepEqual(task, { instruction: raw, source: 'hola' })
