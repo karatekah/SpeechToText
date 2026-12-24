@@ -92,12 +92,26 @@ async function start() {
   })
 
   await indicator.loadFile(path.join(__dirname, 'indicator.html'))
+  let assistantOpen = false
+  page.ipc.on('assistant:open', (_, open) => { assistantOpen = open })
+  page.on('did-start-loading', () => { assistantOpen = false })
   const settings = openSettings(preferencesFile, globalShortcut, () => {
-    if (page.isDestroyed() || page.isLoading()) return
+    if (assistantOpen || page.isDestroyed() || page.isLoading()) return
     const options = settings.get()
     dictation.start(options.autoInsert && !window.isFocused(), options)
     page.send('dictation:toggle')
+  }, () => {
+    if (page.isDestroyed() || page.isLoading()) return
+    page.send('assistant:toggle')
   })
+  page.ipc.on('assistant:show', () => {
+    if (window.isMinimized()) window.restore()
+    window.show()
+    window.focus()
+  })
+  page.ipc.handle('assistant:transcribe', async (_, samples) => ({
+    text: await transcribe(samples, settings.get())
+  }))
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages }))

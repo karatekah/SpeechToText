@@ -109,6 +109,10 @@ Si la corrección cambia la última frase, pulsa **Ver original**. **Copiar orig
 
 SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase y las instrucciones opcionales. El audio y el texto previo del editor quedan fuera de la solicitud. Si siempre recibes el original, comprueba que Ollama esté abierto, actualízalo y vuelve a elegir un modelo de chat local. Esta versión se probó con Ollama 0.40.25.
 
+### Asistente de IA
+
+Abre **Asistente** y pulsa **Hablar** para grabar una instrucción. Activa **Ctrl + Mayús + Intro** en **Ajustes → Texto** para iniciar y detener la grabación con un atajo independiente del dictado.
+
 ## Procesamiento local
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.

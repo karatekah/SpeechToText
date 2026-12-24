@@ -10,6 +10,7 @@ const shortcuts = new Set(modifiers.flatMap(combo => keys.map(key => combo + '+'
 function preferences(values) {
   const textModel = localName(values?.textModel) ? values.textModel : ''
   return {
+    assistantShortcut: values?.assistantShortcut === true,
     autoInsert: values?.autoInsert === true,
     closeToTray: values?.closeToTray === true,
     model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
@@ -41,12 +42,15 @@ function savePreferences(file, values) {
   return next
 }
 
-function openSettings(file, keyboard, toggle) {
+function openSettings(file, keyboard, toggle, assist) {
+  const combo = 'Control+Shift+Enter'
   let current = readPreferences(file)
   let registered = Boolean(current.shortcut && keyboard.register(current.shortcut, toggle))
 
+  let assistantRegistered = current.assistantShortcut && keyboard.register(combo, assist)
+
   function get() {
-    return { ...current, registered }
+    return { ...current, registered, assistantRegistered }
   }
 
   function save(values) {
@@ -55,12 +59,20 @@ function openSettings(file, keyboard, toggle) {
     // Keep the working binding until both Windows and the profile accept the change.
     const acquired = Boolean((changed || !registered) && next.shortcut && keyboard.register(next.shortcut, toggle))
     if (changed && next.shortcut && !acquired) return null
+    const enable = next.assistantShortcut && !assistantRegistered
+    if (enable && !keyboard.register(combo, assist)) {
+      if (acquired) keyboard.unregister(next.shortcut)
+      return { error: 'assistant' }
+    }
     try {
       savePreferences(file, next)
     } catch (error) {
       if (acquired) keyboard.unregister(next.shortcut)
+      if (enable) keyboard.unregister(combo)
       throw error
     }
+    if (assistantRegistered && !next.assistantShortcut) keyboard.unregister(combo)
+    assistantRegistered = next.assistantShortcut
     if (changed && registered) keyboard.unregister(current.shortcut)
     registered = acquired || (!changed && registered)
     current = next

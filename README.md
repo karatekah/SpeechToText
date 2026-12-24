@@ -109,6 +109,10 @@ When a correction changes the latest phrase, select **View original**. **Copy or
 
 SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase and optional instructions. Audio and previous editor text stay out of the request. If the original keeps appearing, check that Ollama is running, update it and choose a local chat model again. This version was tested with Ollama 0.40.25.
 
+### AI assistant
+
+Open **Assistant** and press **Speak** to capture an instruction. Enable **Ctrl + Shift + Enter** in **Settings → Text** to start and stop it independently of dictation.
+
 ## Local processing
 
 Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 16 kHz mono audio directly to the local engine. No account, API key or dedicated GPU is required.

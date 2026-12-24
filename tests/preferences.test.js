@@ -176,3 +176,20 @@ test('style instructions persist separately from temporary original and correcte
     assert.equal(savePreferences(file, { instructions }).instructions, '')
   }
 })
+
+test('assistant shortcut is opt-in and a conflict leaves dictation unchanged', t => {
+  const keys = keyboard()
+  const file = profile(t)
+  const settings = openSettings(file, keys, () => {}, () => {})
+  const combo = 'Control+Shift+Enter'
+  assert.equal(settings.get().assistantShortcut, false)
+  keys.register(combo)
+  assert.deepEqual(settings.save({ ...settings.get(), assistantShortcut: true }), { error: 'assistant' })
+  assert.equal(readPreferences(file).assistantShortcut, false)
+  keys.unregister(combo)
+  settings.save({ ...settings.get(), assistantShortcut: true })
+  assert.ok(keys.active.has(combo))
+  assert.ok(readPreferences(file).assistantShortcut)
+  settings.save({ ...settings.get(), assistantShortcut: false })
+  assert.deepEqual([...keys.active], ['Control+Shift+Space'])
+})

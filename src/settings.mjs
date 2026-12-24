@@ -15,6 +15,8 @@ export function createSettings(label, onShortcut) {
   const key = document.querySelector('#key')
   const reset = document.querySelector('#resetShortcut')
   const microphone = document.querySelector('#microphone')
+  const assistantKey = document.querySelector('#assistantKey')
+  document.querySelector('#assistantKeyLabel').textContent = label('Assistant · Ctrl + Shift + Enter', 'Asistente · Ctrl + Mayús + Intro')
   const recognition = createRecognition(label)
   const textSettings = createTextSettings(label)
   const tabs = [...panel.querySelectorAll('[role="tab"]')]
@@ -110,6 +112,7 @@ export function createSettings(label, onShortcut) {
 
   function showSettings(event) {
     opener = event.currentTarget
+    assistantKey.checked = preferences.assistantShortcut
     recognition.reset(preferences)
     textSettings.reset(preferences)
     selectShortcut(preferences.shortcut)
@@ -142,6 +145,7 @@ export function createSettings(label, onShortcut) {
       const shortcut = modifiers.value ? modifiers.value + '+' + key.value : ''
       const saved = await window.dictation.saveSettings({
         shortcut,
+        assistantShortcut: assistantKey.checked,
         model: recognition.model,
         language: recognition.language,
         textModel: textSettings.model,
@@ -151,6 +155,11 @@ export function createSettings(label, onShortcut) {
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked
       })
+      if (saved?.error === 'assistant') {
+        showTab(tabs[2])
+        error.textContent = label('Assistant shortcut unavailable.', 'Atajo del asistente no disponible.')
+        return
+      }
       if (saved?.error === 'model') {
         showTab(tabs[1])
         error.textContent = label('Download the model or choose an installed one.',

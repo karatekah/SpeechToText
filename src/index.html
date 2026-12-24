@@ -48,6 +48,7 @@
           </button>
           <span id="privacy"></span>
         </div>
+        <button id="assistant" type="button" aria-haspopup="dialog" disabled></button>
         <button id="copy" type="button" disabled>
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <rect x="8" y="8" width="13" height="13" rx="2.5"/>
@@ -57,6 +58,17 @@
         </button>
       </footer>
     </main>
+    <dialog id="assistantDialog" aria-labelledby="assistantTitle">
+      <div class="dialogHeading">
+        <h2 id="assistantTitle"></h2>
+        <button id="voice" type="button"></button>
+      </div>
+      <p id="assistantStatus" role="status"></p>
+      <textarea id="command" rows="3" dir="auto" maxlength="2000"></textarea>
+      <div class="actions">
+        <button type="button" id="discard"></button>
+      </div>
+    </dialog>
     <dialog id="originalDialog" aria-labelledby="originalTitle" aria-describedby="originalHint">
       <div class="dialogHeading">
         <h2 id="originalTitle"></h2>
@@ -140,6 +152,10 @@
           </div>
           <p id="textStatus" role="status"></p>
         </div>
+        <label class="option">
+          <strong id="assistantKeyLabel"></strong>
+          <input type="checkbox" role="switch" id="assistantKey">
+        </label>
         <div class="field instructionsField">
           <label for="instructions" id="instructionsLabel"></label>
           <span id="instructionsCount"></span>

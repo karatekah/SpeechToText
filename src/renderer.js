@@ -1,4 +1,5 @@
 import { createRecording } from './recording.mjs'
+import { createAssistant } from './assistant.mjs'
 import { createSettings } from './settings.mjs'
 import { createOriginal } from './original.mjs'
 
@@ -81,6 +82,7 @@ copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 
 function render(phase, { text, error, cancelled, delivery, original, fallback } = {}) {
   settings.setBusy(phase !== 'idle')
+  document.querySelector('#assistant').disabled = phase !== 'idle'
   const active = phase === 'recording'
   record.disabled = phase !== 'idle' && !active
   record.classList.toggle('recording', active)
@@ -108,12 +110,18 @@ function render(phase, { text, error, cancelled, delivery, original, fallback } 
   shortcutHint.hidden = !shortcutHint.childElementCount || !copyLatest.hidden || record.disabled || warning || recovery.available
 }
 
+const assistant = createAssistant(label, transcript, messages)
 const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
-window.dictation.onToggle(recording.toggle)
+window.dictation.onToggle(() => {
+  if (!assistant.open) recording.toggle()
+  else window.dictation.indicate('idle')
+})
 window.dictation.onCancel(recording.cancel)
 
-function updateShortcut({ shortcut, registered }, keys) {
+function updateShortcut(values, keys) {
+  const { shortcut, registered } = values
+  assistant.configure(values)
   messages.idle = shortcut && !registered
     ? keys.join(' + ') + label(' unavailable. Use Record.', ' no disponible. Usa Grabar.')
     : readyMessage

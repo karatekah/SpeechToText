@@ -1,6 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('dictation', {
+  onAssistant: callback => ipcRenderer.on('assistant:toggle', () => callback()),
+  assistantOpen: open => ipcRenderer.send('assistant:open', open),
+  showAssistant: () => ipcRenderer.send('assistant:show'),
+  instruction: samples => ipcRenderer.invoke('assistant:transcribe', samples),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: values => ipcRenderer.invoke('settings:save', values),
   listModels: () => ipcRenderer.invoke('models:list'),

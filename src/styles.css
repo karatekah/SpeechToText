@@ -206,3 +206,22 @@ footer {
   .controls { padding-top: 14px; }
   .feedback { margin: 8px 0 16px; }
 }
+
+#assistant, #voice {
+  color: #4938c5;
+  background: #eceaff;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+#assistant { margin-left: auto; margin-right: 8px; }
+#assistant:enabled:hover, #voice:enabled:hover { background: #ddd9ff; }
+#assistant:disabled, #voice:disabled { opacity: .55; }
+#assistantStatus { font-size: 13px; color: var(--muted); margin: 10px 0; }
+#assistantDialog textarea { display: block; font-size: 15px; padding: 9px 12px; }
+#discard:hover { background: #eaeaf1; }
+@media (max-width: 410px) {
+  footer { font-size: 12px; }
+  #assistant, #copy { padding-inline: 9px; }
+  #openRecognition { font-size: 13px; }
+}
