@@ -1,3 +1,4 @@
+import { checkLaunch } from './check-launch.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -33,6 +34,7 @@ try {
   }
   assert.ok(!fs.existsSync(path.join(root, 'Uninstall.exe')))
   console.log('PASS installer checksum, offline runtime, model integrity and file selection')
+  await checkLaunch(root, path.join(folder, 'profile'))
 } finally {
   fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
 }
