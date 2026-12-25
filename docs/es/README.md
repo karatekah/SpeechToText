@@ -156,7 +156,7 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 ## Compilar el instalador de Windows
 
-Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias y cancela tres grabaciones. Para medir también la transcripción, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
+Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para medir también la transcripción, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
 
 Después de las pruebas, ejecuta `npm run release:prepare`. Verifica los enlaces locales y la suma del instalador y prepara las notas bilingües para GitHub en `dist/` sin publicar.
 

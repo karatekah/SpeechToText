@@ -18,4 +18,6 @@ SpeechToText keeps recordings and drafts in memory. Copy important text before q
 
 ## Validation
 
-Tested on Windows 11 x64 with simulated audio devices and offline Whisper. Automated checks cover focus changes, Unicode, clipboard preservation, preferences, cancellation, recovery and assistant actions with a simulated provider. The installer test extracts the payload and starts the packaged app in an isolated profile. It does not exercise the interactive installer or uninstaller.
+On Windows 11 x64, 48 automated tests and 14 Windows input checks passed. We also tested the interface in English and Spanish, installed and uninstalled the app through the setup wizard, and verified the Start menu shortcut and uninstall entry.
+
+The installed app opened and released a physical microphone. We used a prerecorded Spanish sample to test offline transcription with Whisper Base. We also tested translation, summarization and drafting with Ollama and Qwen2.5 0.5B. In one Spanish test the model repeated the original text instead of shortening it.

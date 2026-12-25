@@ -58,6 +58,10 @@ function brand() {
 
 try {
   execFileSync('tar.exe', ['-xf', archive, '-C', folder])
+  // NSIS reads the unmarked UTF-8 captions as Windows-1252 on Spanish systems.
+  const spanish = path.join(folder, 'Contrib', 'Language files', 'Spanish.nlf')
+  const captions = fs.readFileSync(spanish, 'utf8').replace(/^\uFEFF/, '')
+  fs.writeFileSync(spanish, '\uFEFF' + captions)
   fs.mkdirSync(engine, { recursive: true })
   fs.mkdirSync(path.join(app, 'src'))
   for (const name of fs.readdirSync(electron)) {

@@ -83,6 +83,16 @@ export async function checkLaunch(root, profile) {
       assert.ok(!fs.readFileSync(prefs, 'utf8').includes(result))
       console.log('Transcribed sample in', Math.round(performance.now() - stop), 'ms')
     }
+    const engine = path.join(root, 'resources/app/.local/whisper-cli.exe')
+    fs.renameSync(engine, engine + '.disabled')
+    try {
+      await run('record.click()')
+      await wait(() => run('document.querySelector("#status").classList.contains("error")'), 'missing engine')
+      assert.match(await run('document.querySelector("#status").textContent'), /reinstal(l|a) SpeechToText/i)
+      console.log('PASS packaged recovery instructions for a missing engine')
+    } finally {
+      fs.renameSync(engine + '.disabled', engine)
+    }
     await run('setTimeout(() => window.close(), 100); true')
     await Promise.race([exited, delay(10000, null, { ref: false })])
     assert.equal(child.exitCode, 0)

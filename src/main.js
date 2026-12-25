@@ -140,7 +140,7 @@ async function start() {
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages,
-    configure: app.isPackaged && process.argv.includes('--configure') }))
+    packaged: app.isPackaged, configure: app.isPackaged && process.argv.includes('--configure') }))
   page.ipc.handle('settings:save', async (_, values) => {
     if (values.model !== settings.get().model && !await library.installed(values.model)) {
       return { error: 'model' }

@@ -129,6 +129,11 @@ window.dictation.onCancel(recording.cancel)
 function updateShortcut(values, keys) {
   const { shortcut, registered } = values
   assistant.configure(values)
+  if (values.packaged) {
+    messages.setup = label('Missing engine. Reinstall SpeechToText.', 'Falta el motor. Reinstala SpeechToText.')
+    messages.engine = label('Transcription failed. Try again or reinstall SpeechToText.',
+      'Falló la transcripción. Reintenta o reinstala SpeechToText.')
+  }
   messages.idle = shortcut && !registered
     ? keys.join(' + ') + label(' unavailable. Use Record.', ' no disponible. Usa Grabar.')
     : readyMessage

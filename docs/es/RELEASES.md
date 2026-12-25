@@ -18,4 +18,6 @@ SpeechToText mantiene las grabaciones y los borradores en memoria. Copia el text
 
 ## Validación
 
-Se probó en Windows 11 x64 con dispositivos de audio simulados y Whisper sin conexión. Las pruebas cubren cambios de foco, Unicode, portapapeles, preferencias, cancelación, recuperación y el asistente con un proveedor simulado. La prueba del instalador extrae los archivos y abre la aplicación empaquetada en un perfil aislado. No recorre el asistente interactivo de instalación ni el desinstalador.
+En Windows 11 x64 pasaron 48 pruebas automáticas y 14 comprobaciones de escritura en Windows. Probamos la interfaz en español e inglés, instalamos y desinstalamos la aplicación con el asistente y verificamos el acceso directo de Inicio y la entrada de desinstalación.
+
+La aplicación instalada abrió y liberó un micrófono físico. Usamos una grabación de prueba en español para comprobar la transcripción sin internet con Whisper Base. También probamos traducción, resumen y redacción con Ollama y Qwen2.5 0.5B. En una prueba de resumen en español, el modelo repitió el texto completo.
