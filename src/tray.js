@@ -28,11 +28,11 @@ function attachTray(window) {
   return function setTray(enabled) {
     if (!enabled) return removeTray()
     if (tray) return
-    tray = new Tray(path.join(__dirname, 'tray.png'))
-    tray.setToolTip('SpeechToText')
+    tray = new Tray(path.join(__dirname, 'tapbeak.ico'))
+    tray.setToolTip('TapBeak')
     tray.on('click', showWindow)
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: spanish ? 'Abrir SpeechToText' : 'Open SpeechToText', click: showWindow },
+      { label: spanish ? 'Abrir TapBeak' : 'Open TapBeak', click: showWindow },
       { type: 'separator' },
       { label: spanish ? 'Salir' : 'Quit', click: () => app.quit() }
     ]))

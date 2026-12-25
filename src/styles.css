@@ -1,10 +1,19 @@
 :root {
   font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif;
-  color: #22243b;
-  background: #f7f8fc;
-  --accent: #5546d7;
-  --muted: #60647b;
-  --red: #c0364b;
+  color: var(--ink);
+  background: var(--surface);
+  --ink: #191b24;
+  --surface: #f6f9fc;
+  --accent: #194670;
+  --primary: #ffc51d;
+  --tint: #deeffd;
+  --hover: #c5e3fa;
+  --muted: #526274;
+  --focus: #1169ac;
+  --border: #c8d4e0;
+  --line: #dfe7ef;
+  --quiet: #e8eef4;
+  --red: #b42e41;
 }
 
 * { box-sizing: border-box; }
@@ -17,8 +26,6 @@ header {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-weight: 650;
-  letter-spacing: -.35px;
 }
 
 main {
@@ -42,7 +49,7 @@ main {
   content: "";
   width: 108px;
   height: 48px;
-  background: linear-gradient(90deg, #c5c8ef, #8d83e6);
+  background: linear-gradient(90deg, #c5e3fa, #5797c9);
   mask: url("wave.svg") center / contain no-repeat;
 }
 .controls::after { transform: scaleX(-1); }
@@ -58,7 +65,7 @@ button {
   border: 0;
 }
 button:disabled { cursor: default; }
-:focus-visible { outline: 3px solid #6150cc; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 button svg {
   width: 1.25em;
   fill: none;
@@ -73,14 +80,14 @@ button svg {
   height: 56px;
   border-radius: 28px;
   font-size: 18px;
-  background: var(--accent);
-  color: white;
-  box-shadow: 0 4px 10px #29219624;
+  background: var(--primary);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #76430029, 0 4px 10px #152a3f18;
 }
 #record:hover:enabled { filter: brightness(.92); }
 #record:active:enabled { transform: translateY(1px); }
-#record:disabled { background: #747494; box-shadow: none; }
-#record.recording { background: var(--red); }
+#record:disabled { background: #d4dfe8; box-shadow: none; }
+#record.recording { background: var(--red); color: white; }
 #record.recording #mic, #record:not(.recording) #stop { display: none; }
 
 .feedback {
@@ -105,13 +112,13 @@ button svg {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-#copyLatest:hover, #showOriginal:hover { color: #3122a1; }
+#copyLatest:hover, #showOriginal:hover { color: #133550; }
 #shortcut { font-size: 12px; }
 kbd {
   display: inline-block;
   padding: 1px 5px;
-  color: #4c506b;
-  border: 1px solid #d5d8e6;
+  color: #465566;
+  border: 1px solid var(--border);
   border-bottom-width: 2px;
   border-radius: 5px;
   font: inherit;
@@ -123,7 +130,7 @@ textarea {
   min-height: 70px;
   resize: none;
   width: 100%;
-  border: 1px solid #d5d8e6;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 16px 18px;
   font: inherit;
@@ -133,17 +140,17 @@ textarea {
   user-select: text;
   caret-color: var(--accent);
 }
-textarea::placeholder { color: #72778d; }
+textarea::placeholder { color: #657383; }
 
 dialog {
   width: min(420px, 100% - 32px);
   padding: 18px;
-  border: 1px solid #d5d8e6;
+  border: 1px solid var(--border);
   border-radius: 18px;
   color: inherit;
-  box-shadow: 0 10px 40px #22243b26;
+  box-shadow: 0 10px 40px #191b2426;
 }
-dialog::backdrop { background: #16173159; }
+dialog::backdrop { background: #161e2a59; }
 .dialogHeading { display: flex; justify-content: space-between; align-items: center; }
 .dialogHeading h2 { margin: 0; font-size: 18px; }
 #closeOriginal {
@@ -153,21 +160,21 @@ dialog::backdrop { background: #16173159; }
   height: 30px;
   border-radius: 8px;
 }
-#closeOriginal:hover { background: #eaeaf1; }
+#closeOriginal:hover { background: var(--quiet); }
 #originalText {
   display: block;
   height: min(30vh, 172px);
   margin-top: 12px;
   padding: 10px 12px;
-  background: #f7f8fc;
+  background: var(--surface);
 }
 #originalHint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 #originalDialog .actions button { padding: 8px 13px; font-size: 14px; }
-#copyOriginal { background: #efedff; color: #4938c5; }
-#copyOriginal:hover { background: #ddd9ff; }
+#copyOriginal { background: var(--tint); color: var(--accent); }
+#copyOriginal:hover { background: var(--hover); }
 #restoreOriginal { background: var(--accent); color: white; }
 #restoreOriginal:enabled:hover { filter: brightness(.92); }
-#restoreOriginal:disabled { background: #eaeaf1; color: var(--muted); }
+#restoreOriginal:disabled { background: var(--quiet); color: var(--muted); }
 
 footer {
   display: flex;
@@ -181,7 +188,7 @@ footer {
   display: flex;
   gap: 3px;
   background: transparent;
-  color: #4938c5;
+  color: var(--accent);
   border-radius: 4px;
   padding: 0;
   font-size: 14px;
@@ -194,13 +201,13 @@ footer {
 }
 #copy {
   border-radius: 10px;
-  color: #4938c5;
-  background: #e8e6ff;
+  color: var(--accent);
+  background: var(--tint);
   font-size: 14px;
   padding: 9px 16px;
 }
-#copy:hover:enabled { background: #ddd9ff; }
-#copy:disabled { background: #eaeaf1; color: #717489; }
+#copy:hover:enabled { background: var(--hover); }
+#copy:disabled { background: var(--quiet); color: #596777; }
 
 @media (max-height: 410px) {
   .controls { padding-top: 14px; }
@@ -208,18 +215,18 @@ footer {
 }
 
 #assistant, #voice {
-  color: #4938c5;
-  background: #eceaff;
+  color: var(--accent);
+  background: var(--tint);
   padding: 9px 12px;
   border-radius: 10px;
   font-size: 14px;
 }
 #assistant { margin-left: auto; margin-right: 8px; }
-#assistant:enabled:hover, #voice:enabled:hover { background: #ddd9ff; }
+#assistant:enabled:hover, #voice:enabled:hover { background: var(--hover); }
 #assistant:disabled, #voice:disabled { opacity: .55; }
 #assistantStatus { font-size: 13px; color: var(--muted); margin: 10px 0; }
 #assistantDialog textarea { display: block; font-size: 15px; padding: 9px 12px; }
-#discard:hover { background: #eaeaf1; }
+#discard:hover { background: var(--quiet); }
 @media (max-width: 410px) {
   footer { font-size: 12px; }
   #assistant, #copy { padding-inline: 9px; }
@@ -248,6 +255,7 @@ footer > div { min-width: 0; }
 #openRecognition span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #openRecognition svg, #copy, #assistant { flex-shrink: 0; }
 @media (forced-colors: active) {
+  header img { forced-color-adjust: none; background: white; border-radius: 4px; }
   button, [role="tab"], [role="switch"] { border: 1px solid ButtonText; }
   [role="tab"][aria-selected="true"], [role="switch"]:checked { border-color: Highlight; }
   :focus-visible { outline-color: Highlight; }

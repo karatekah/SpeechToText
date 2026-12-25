@@ -1,18 +1,22 @@
 <div align="center">
 
-<img src="../../src/mark.svg" width="96" height="96" alt="Onda de audio y cursor de SpeechToText" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/mark-reverse.svg" />
+  <img src="../../src/mark.svg" width="112" height="112" alt="Tucán de TapBeak" />
+</picture>
 
-# SpeechToText
+# TapBeak
 
 [English](../../README.md) · **Español**
 
-**Dicta en tu idioma, incluso sin internet.**
+**Tap. Speak. Tap.**<br>
+Dictado sin internet para Windows 11 x64.
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-[![Versión 1.0.0](https://img.shields.io/badge/versión-1.0.0-5546d7?style=flat-square)](RELEASES.md) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#inicio-rápido) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#reconocimiento)
+**[Descargar TapBeak v1.0.0](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe)** · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256) · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/SpeechToText/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -22,25 +26,27 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-1. En [GitHub Releases](https://github.com/karatekah/SpeechToText/releases), busca **v1.0.0** y descarga **SpeechToText-1.0.0-win-x64.exe** y su archivo **.sha256**. Consulta las [notas de la versión](RELEASES.md).
+1. Descarga el instalador [TapBeak-1.0.0-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe) y el archivo de verificación [TapBeak-1.0.0-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256).
 2. Comprueba la descarga con PowerShell desde la carpeta de descargas. El instalador no está firmado. Compara el valor con el publicado antes de abrirlo.
 3. Ejecuta el instalador con tu cuenta de Windows. Al finalizar, deja marcada la opción de abrir Ajustes. Elige el micrófono y el atajo o conserva la configuración inicial. Pulsa **Guardar**.
-4. Abre SpeechToText desde Inicio y sigue el [primer dictado](#primer-dictado). Whisper Base está incluido. El dictado funciona sin internet, Node.js ni Ollama.
+4. Abre TapBeak desde Inicio y sigue el [primer dictado](#primer-dictado). Whisper Base está incluido. El dictado funciona sin internet, Node.js ni Ollama.
 
 ```powershell
-Get-FileHash .\SpeechToText-1.0.0-win-x64.exe -Algorithm SHA256
-Get-Content .\SpeechToText-1.0.0-win-x64.exe.sha256
+Get-FileHash .\TapBeak-1.0.0-win-x64.exe -Algorithm SHA256
+Get-Content .\TapBeak-1.0.0-win-x64.exe.sha256
 ```
 
 Para actualizar, sal primero desde la bandeja. Para desinstalar, usa **Configuración de Windows → Aplicaciones → Aplicaciones instaladas**. Tus preferencias y los modelos adicionales pueden permanecer en el equipo.
+
+**¿Ya usabas SpeechToText?** Cierra la versión anterior antes de iniciar TapBeak. Si aún no guardaste ajustes en TapBeak, la aplicación reutiliza tu perfil de SpeechToText para conservar el micrófono, el atajo y las preferencias. Si tenías Tiny o Small en otra carpeta, puedes volver a descargarlos en **Ajustes → Reconocimiento** o elegir Base.
 
 ### Ejecutar desde el código fuente
 
 Necesitas **Windows 11 x64**, **Node.js 24** con npm, Git y un micrófono. Ejecuta estos comandos en PowerShell.
 
 ```powershell
-git clone https://github.com/karatekah/SpeechToText.git
-cd SpeechToText
+git clone https://github.com/karatekah/TapBeak.git
+cd TapBeak
 npm ci
 npm run setup
 npm start
@@ -50,22 +56,22 @@ La primera instalación requiere internet para descargar Electron, la versión p
 
 ## Primer dictado
 
-1. Deja SpeechToText abierto o minimizado. Coloca el cursor en un campo de texto compatible de otra aplicación.
+1. Deja TapBeak abierto o minimizado. Coloca el cursor en un campo de texto compatible de otra aplicación.
 2. Pulsa **Ctrl + Mayús + Espacio**. Empieza a hablar cuando aparezca el contador flotante. El idioma inicial es español.
 3. Repite el atajo y mantén activo el mismo campo. La frase nueva sustituye la selección o se inserta en el cursor.
-4. Revisa los dictados en SpeechToText. Cada uno comienza en una línea nueva y conserva los cambios anteriores.
+4. Revisa los dictados en TapBeak. Cada uno comienza en una línea nueva y conserva los cambios anteriores.
 
 <p align="center">
   <img src="../assets/recording-es.png" width="304" alt="Contador flotante de la grabación y botón Cancelar" />
 </p>
 
-Para cancelar, pulsa **Cancelar** en el indicador o **Esc** en SpeechToText. Para dictar solo en el editor, inicia con **Grabar** o usa el atajo con la ventana de SpeechToText activa.
+Para cancelar, pulsa **Cancelar** en el indicador o **Esc** en TapBeak. Para dictar solo en el editor, inicia con **Grabar** o usa el atajo con la ventana de TapBeak activa.
 
 <p align="center">
-  <img src="../assets/dictation-es.png" width="460" alt="SpeechToText con una transcripción lista para editar y copiar" />
+  <img src="../assets/dictation-es.png" width="460" alt="TapBeak con una transcripción lista para editar y copiar" />
 </p>
 
-Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritura, SpeechToText conserva el texto. Antes de editarlo, pulsa **Copiar último dictado** para recuperar solo la frase nueva. **Copiar** siempre copia todo el editor. Revisa el destino antes de pegar porque algunas aplicaciones ignoran la entrada automática.
+Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritura, TapBeak conserva el texto. Antes de editarlo, pulsa **Copiar último dictado** para recuperar solo la frase nueva. **Copiar** siempre copia todo el editor. Revisa el destino antes de pegar porque algunas aplicaciones ignoran la entrada automática.
 
 Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. Para cambiar el idioma del dictado, pulsa **Base · Español** debajo del editor.
 
@@ -119,19 +125,19 @@ Usa **Instrucciones personalizadas** para indicar el estilo que prefieres. Por e
   <img src="../assets/text-es.png" width="460" alt="Ajustes de texto con un modelo local de Ollama e instrucciones personalizadas" />
 </p>
 
-Si la corrección cambia la última frase, pulsa **Ver original**. **Copiar original** copia la frase sin modificar. **Restaurar** sustituye solo esa frase en SpeechToText. El texto que ya recibió otra aplicación queda intacto. Si editas el borrador, aún puedes copiar el original. El siguiente dictado con texto o el cierre completo de la aplicación lo borra de la memoria.
+Si la corrección cambia la última frase, pulsa **Ver original**. **Copiar original** copia la frase sin modificar. **Restaurar** sustituye solo esa frase en TapBeak. El texto que ya recibió otra aplicación queda intacto. Si editas el borrador, aún puedes copiar el original. El siguiente dictado con texto o el cierre completo de la aplicación lo borra de la memoria.
 
 <p align="center">
   <img src="../assets/original-es.png" width="460" alt="Dictado original con los botones Copiar original y Restaurar" />
 </p>
 
-SpeechToText solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase y las instrucciones opcionales. En la corrección automática, el audio y el texto previo del editor quedan fuera de la solicitud. Si siempre recibes el original, comprueba que Ollama esté abierto, actualízalo y vuelve a elegir un modelo de chat local. La corrección de texto se probó con Ollama 0.40.25.
+TapBeak solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase y las instrucciones opcionales. En la corrección automática, el audio y el texto previo del editor quedan fuera de la solicitud. Si siempre recibes el original, comprueba que Ollama esté abierto, actualízalo y vuelve a elegir un modelo de chat local. La corrección de texto se probó con Ollama 0.40.25.
 
 ### Asistente de IA
 
 Abre **Asistente** y pulsa **Hablar** para grabar una instrucción. Activa **Ctrl + Mayús + Intro** en **Ajustes → Texto** para iniciar y detener la grabación con un atajo independiente del dictado.
 
-Elige un modelo local de Ollama en **Ajustes → Texto**. Puedes dejar **Mejorar texto** desactivado. Selecciona un fragmento en SpeechToText, usa el borrador completo o elige **Texto nuevo**. Di «Resume en tres líneas», «Traduce al inglés» o «Redacta una invitación para el viernes». Revisa la instrucción y pulsa **Generar**. Solo la instrucción y el material elegido llegan al modelo local.
+Elige un modelo local de Ollama en **Ajustes → Texto**. Puedes dejar **Mejorar texto** desactivado. Selecciona un fragmento en TapBeak, usa el borrador completo o elige **Texto nuevo**. Di «Resume en tres líneas», «Traduce al inglés» o «Redacta una invitación para el viernes». Revisa la instrucción y pulsa **Generar**. Solo la instrucción y el material elegido llegan al modelo local.
 
 <p align="center">
   <img src="../assets/assistant-es.png" width="420" alt="Instrucción de traducción para todo el borrador" />
@@ -168,4 +174,8 @@ Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificaci
 
 Ejecuta `npm run test:desktop` para comprobar la voz del asistente, la selección, la edición, el descarte, el reintento, los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
 
-Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde SpeechToText.
+Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde TapBeak.
+
+## Licencia
+
+El código de TapBeak se distribuye bajo la [licencia MIT](../../LICENSE). El instalador incluye una copia en `TapBeak-LICENSE.txt`. Electron, Chromium, whisper.cpp y el modelo de Whisper conservan sus propios avisos de licencia.

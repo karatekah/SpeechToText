@@ -33,7 +33,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   display: flex;
   padding: 3px;
   border-radius: 10px;
-  background: #e9eaf3;
+  background: var(--quiet);
 }
 [role="tab"] {
   background: transparent;
@@ -44,7 +44,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   border: 1px solid transparent;
 }
 [role="tab"][aria-selected="true"] {
-  color: #4938c5;
+  color: var(--accent);
   background: white;
   box-shadow: 0 1px 3px #22243b24;
 }
@@ -70,7 +70,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   padding: 8px 0;
   gap: 8px;
 }
-.model + .model { border-top: 1px solid #e4e5ef; }
+.model + .model { border-top: 1px solid var(--line); }
 .model label {
   flex: 1;
   display: flex;
@@ -84,7 +84,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   height: 17px;
   margin: 0;
 }
-.model input:checked + .modelInfo strong { color: #4938c5; }
+.model input:checked + .modelInfo strong { color: var(--accent); }
 .modelInfo { flex: 1; }
 .modelInfo small {
   color: var(--muted);
@@ -107,13 +107,13 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
 .modelInfo strong { grid-column: 1 / -1; }
 .model button, .inUse, #refreshModels {
   font-size: 13px;
-  color: #4938c5;
-  background: #efedff;
+  color: var(--accent);
+  background: var(--tint);
   padding: 7px 12px;
   border-radius: 8px;
 }
 .model button.remove { background: none; color: var(--muted); }
-.model button:disabled, #refreshModels:disabled { background: #eaeaf1; color: var(--muted); }
+.model button:disabled, #refreshModels:disabled { background: var(--quiet); color: var(--muted); }
 .inUse { background: transparent; font-weight: 600; }
 #modelStatus, #textStatus {
   margin: 8px 0 0;
@@ -136,7 +136,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   min-height: 0;
   font-size: 14px;
   line-height: 1.4;
-  border-color: #898da0;
+  border-color: #7a8999;
 }
 #instructionsCount {
   font-size: 12px;
@@ -145,11 +145,11 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
 }
 .options {
   background: white;
-  border: 1px solid #d5d8e6;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 0 16px;
 }
-.options > * + * { border-top: 1px solid #e4e5ef; }
+.options > * + * { border-top: 1px solid var(--line); }
 .field { padding: 7px 0 9px; }
 .field label {
   display: block;
@@ -164,16 +164,16 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
 }
 select {
   font: inherit;
-  color: #22243b;
+  color: var(--ink);
   background: white;
   height: 34px;
   border-radius: 7px;
-  border: 1px solid #898da0;
+  border: 1px solid #7a8999;
   padding: 0 6px;
   width: 100%;
   min-width: 0;
 }
-select:disabled { color: var(--muted); background: #f5f5f9; }
+select:disabled { color: var(--muted); background: var(--surface); }
 #modifiers { flex: 1.25; }
 #key { flex: 1; }
 #resetShortcut {
@@ -181,7 +181,7 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
   height: 34px;
   border-radius: 7px;
   color: var(--accent);
-  background: #efedff;
+  background: var(--tint);
 }
 .option {
   display: flex;
@@ -205,7 +205,7 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
   width: 38px;
   margin: 0;
   padding: 3px;
-  background: #75798d;
+  background: #687788;
   border: 1px solid transparent;
   border-radius: 11px;
   cursor: pointer;
@@ -242,11 +242,11 @@ select:disabled { color: var(--muted); background: #f5f5f9; }
 }
 #saveSettings { color: white; background: var(--accent); }
 @media (hover: hover) {
-  :is(#openSettings, #cancelSettings):enabled:hover { background: #eaeaf1; color: #22243b; }
+  :is(#openSettings, #cancelSettings):enabled:hover { background: var(--quiet); color: var(--ink); }
   #saveSettings:enabled:hover { filter: brightness(.92); }
-  #resetShortcut:hover { background: #ddd9ff; }
+  #resetShortcut:hover { background: var(--hover); }
   [role="tab"]:hover { color: var(--accent); }
-  .model button:enabled:hover, #refreshModels:enabled:hover { background: #ddd9ff; }
+  .model button:enabled:hover, #refreshModels:enabled:hover { background: var(--hover); }
   .model button.remove:enabled:hover { background: #ffedf0; color: var(--red); }
 }
 @media (max-width: 410px) {

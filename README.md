@@ -1,18 +1,22 @@
 <div align="center">
 
-<img src="src/mark.svg" width="96" height="96" alt="SpeechToText waveform and text cursor" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mark-reverse.svg" />
+  <img src="src/mark.svg" width="112" height="112" alt="TapBeak toucan" />
+</picture>
 
-# SpeechToText
+# TapBeak
 
 **English** · [Español](docs/es/README.md)
 
-**Dictate in your language, even offline.**
+**Tap. Speak. Tap.**<br>
+Offline voice typing for Windows 11 x64.
 
 Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-5546d7?style=flat-square)](docs/RELEASES.md) [![Windows 11 x64](https://img.shields.io/badge/Windows-11_x64-365b8c?style=flat-square)](#quick-start) [![Whisper](https://img.shields.io/badge/Whisper-Tiny%20%7C%20Base%20%7C%20Small-60647b?style=flat-square)](#recognition)
+**[Download TapBeak v1.0.0](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe)** · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256) · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Improve text](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/SpeechToText/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Improve text](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -22,25 +26,27 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 ### Install on Windows 11 x64
 
-1. Find **v1.0.0** on [GitHub Releases](https://github.com/karatekah/SpeechToText/releases) and download **SpeechToText-1.0.0-win-x64.exe** and its **.sha256** file. See the [release notes](docs/RELEASES.md).
+1. Download the installer [TapBeak-1.0.0-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe) and the checksum file [TapBeak-1.0.0-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256).
 2. In the download folder, check the files with PowerShell. The installer is unsigned. Compare the hash with the published value before opening it.
 3. Run the installer under your Windows account. Leave the option to open Settings selected. Choose a microphone and shortcut or keep the defaults. Select **Save**.
-4. Launch SpeechToText from Start and try your [first dictation](#first-dictation). Whisper Base is bundled. Dictation works offline without Node.js or Ollama.
+4. Launch TapBeak from Start and try your [first dictation](#first-dictation). Whisper Base is bundled. Dictation works offline without Node.js or Ollama.
 
 ```powershell
-Get-FileHash .\SpeechToText-1.0.0-win-x64.exe -Algorithm SHA256
-Get-Content .\SpeechToText-1.0.0-win-x64.exe.sha256
+Get-FileHash .\TapBeak-1.0.0-win-x64.exe -Algorithm SHA256
+Get-Content .\TapBeak-1.0.0-win-x64.exe.sha256
 ```
 
 Quit from the tray before upgrading. To uninstall, open **Windows Settings → Apps → Installed apps**. Preferences and extra model downloads may remain on the PC.
+
+**Coming from SpeechToText?** Quit the earlier version before opening TapBeak. If TapBeak has no saved settings yet, it reuses your SpeechToText profile to keep your microphone, shortcut and preferences. If Tiny or Small was installed in a different folder, download it again under **Settings → Recognition** or choose Base.
 
 ### Run from source
 
 Use **Windows 11 x64**, **Node.js 24** with npm, Git and a microphone. Run these commands in PowerShell.
 
 ```powershell
-git clone https://github.com/karatekah/SpeechToText.git
-cd SpeechToText
+git clone https://github.com/karatekah/TapBeak.git
+cd TapBeak
 npm ci
 npm run setup
 npm start
@@ -50,22 +56,22 @@ The first setup needs internet access. It downloads Electron, the CPU build of [
 
 ## First dictation
 
-1. Leave SpeechToText open or minimized. Place the cursor in a compatible text field in another app.
+1. Leave TapBeak open or minimized. Place the cursor in a compatible text field in another app.
 2. Press **Ctrl + Shift + Space**. Start speaking when the floating timer appears. Spanish is selected by default.
 3. Press the shortcut again and keep the same field focused. The new phrase replaces the selection or goes at the cursor.
-4. Review your dictations in SpeechToText. Each one starts on a new line and keeps your previous edits.
+4. Review your dictations in TapBeak. Each one starts on a new line and keeps your previous edits.
 
 <p align="center">
   <img src="docs/assets/recording.png" width="304" alt="Floating recording timer and Cancel button" />
 </p>
 
-To cancel, select **Cancel** on the indicator or press **Esc** in SpeechToText. To dictate only in the editor, start with **Record** or use the shortcut while SpeechToText has focus.
+To cancel, select **Cancel** on the indicator or press **Esc** in TapBeak. To dictate only in the editor, start with **Record** or use the shortcut while TapBeak has focus.
 
 <p align="center">
-  <img src="docs/assets/dictation.png" width="460" alt="SpeechToText with a Spanish transcript ready to edit and copy" />
+  <img src="docs/assets/dictation.png" width="460" alt="TapBeak with a Spanish transcript ready to edit and copy" />
 </p>
 
-If you switch fields, the target closes or Windows blocks input, SpeechToText keeps the text for you. Use **Copy latest dictation** before editing to recover just the new phrase. **Copy** always copies the entire editor. Check the destination before pasting because some apps ignore automated input.
+If you switch fields, the target closes or Windows blocks input, TapBeak keeps the text for you. Use **Copy latest dictation** before editing to recover just the new phrase. **Copy** always copies the entire editor. Check the destination before pasting because some apps ignore automated input.
 
 The controls appear in Spanish on Spanish systems and in English elsewhere. To change the dictation language, click **Base · Spanish** below the editor.
 
@@ -119,19 +125,19 @@ Use **Custom instructions** for style preferences, such as “Keep product names
   <img src="docs/assets/text.png" width="460" alt="Text settings with a local Ollama model and custom instructions" />
 </p>
 
-When a correction changes the latest phrase, select **View original**. **Copy original** copies the unedited phrase. **Restore** replaces only that phrase in SpeechToText. Text already sent to another app stays as it was. After you edit the draft, you can still copy the original. The next successful dictation or quitting the app clears it.
+When a correction changes the latest phrase, select **View original**. **Copy original** copies the unedited phrase. **Restore** replaces only that phrase in TapBeak. Text already sent to another app stays as it was. After you edit the draft, you can still copy the original. The next successful dictation or quitting the app clears it.
 
 <p align="center">
   <img src="docs/assets/original.png" width="460" alt="Original dictation with Copy original and Restore actions" />
 </p>
 
-SpeechToText contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase and optional instructions. For automatic corrections, audio and previous editor text stay out of the request. If the original keeps appearing, check that Ollama is running, update it and choose a local chat model again. Text correction was tested with Ollama 0.40.25.
+TapBeak contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase and optional instructions. For automatic corrections, audio and previous editor text stay out of the request. If the original keeps appearing, check that Ollama is running, update it and choose a local chat model again. Text correction was tested with Ollama 0.40.25.
 
 ### AI assistant
 
 Open **Assistant** and press **Speak** to capture an instruction. Enable **Ctrl + Shift + Enter** in **Settings → Text** to start and stop it independently of dictation.
 
-Choose a local Ollama model in **Settings → Text**. **Improve text** can stay off. Select a passage in SpeechToText, use the entire draft or choose **New text**. Say “Summarize in three lines”, “Translate into Spanish” or “Draft a meeting invitation for Friday”. Check the instruction and click **Generate**. Only the instruction and chosen material go to the local model.
+Choose a local Ollama model in **Settings → Text**. **Improve text** can stay off. Select a passage in TapBeak, use the entire draft or choose **New text**. Say “Summarize in three lines”, “Translate into Spanish” or “Draft a meeting invitation for Friday”. Check the instruction and click **Generate**. Only the instruction and chosen material go to the local model.
 
 <p align="center">
   <img src="docs/assets/assistant.png" width="420" alt="Translation instruction for the entire draft" />
@@ -168,4 +174,8 @@ Run `npm test` after setup. It covers model verification, interrupted downloads,
 
 Run `npm run test:desktop` to check assistant voice controls, selection, editing, discard, retry, settings, tray behavior, cancellation, text correction, recovery and offline fallback in Electron. It uses a separate profile, simulated microphones and a test provider. The automated tests run without Ollama.
 
-For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from SpeechToText instead.
+For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from TapBeak instead.
+
+## License
+
+TapBeak is [MIT licensed](LICENSE). The installer includes a copy in `TapBeak-LICENSE.txt`. Electron, Chromium, whisper.cpp and the Whisper model retain their own license notices.

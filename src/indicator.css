@@ -9,7 +9,7 @@ main {
   gap: 10px;
   border-radius: 26px;
   color: #fafaff;
-  background: #25263d;
+  background: #191b24;
   box-shadow: inset 0 0 0 1px #ffffff29, 0 1px 3px #13142c40;
   font: 600 14px/1.25 "Segoe UI Variable Text", "Segoe UI", sans-serif;
   user-select: none;
@@ -21,8 +21,8 @@ main::before {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #ada4ff;
-  box-shadow: 0 0 0 4px #ada4ff25;
+  background: #ffc51d;
+  box-shadow: 0 0 0 4px #ffc51d25;
 }
 body[data-phase="recording"] main::before {
   background: #ff707e;
@@ -37,7 +37,7 @@ body[data-phase="error"] main::before { display: none; }
 body:not([data-phase="recording"]) :is(time, button) { display: none; }
 
 time {
-  color: #cbcbe0;
+  color: #d1ddea;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
@@ -49,12 +49,12 @@ button {
   padding: 9px 13px;
   border: 0;
   border-radius: 18px;
-  background: #41435e;
+  background: #35455a;
   color: inherit;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
-button:hover { background: #585a76; }
-button:active { background: #343650; }
+button:hover { background: #475b70; }
+button:active { background: #2b3848; }
 svg { width: 14px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }

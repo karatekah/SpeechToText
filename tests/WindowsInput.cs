@@ -19,7 +19,7 @@ class WindowsInputTests
     [STAThread]
     static void Main()
     {
-        using (var form = new Form { Text = "SpeechToText input test · Keep this window focused" })
+        using (var form = new Form { Text = "TapBeak input test · Keep this window focused" })
         {
             form.Width = 480;
             var field = new TextBox { Dock = DockStyle.Top, Text = "antes [selección] después" };

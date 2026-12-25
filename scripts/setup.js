@@ -5,7 +5,7 @@ const path = require('node:path')
 const { library } = require('../src/models')
 
 if (process.platform !== 'win32' || process.arch !== 'x64') {
-  throw new Error('SpeechToText requires Windows x64.')
+  throw new Error('TapBeak requires Windows x64.')
 }
 
 const directory = path.join(__dirname, '..', '.local')

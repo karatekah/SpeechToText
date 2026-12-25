@@ -29,8 +29,8 @@ export function createOriginal(label, transcript, copyText) {
     hint.textContent = restore.disabled
       ? label('You edited the draft. Copy the original to keep your changes.',
         'Editaste el borrador. Puedes copiar el original sin perder tus cambios.')
-      : label('Restore replaces the last phrase only in SpeechToText.',
-        'Restaurar reemplaza la última frase solo en SpeechToText.')
+      : label('Restore replaces the last phrase only in TapBeak.',
+        'Restaurar reemplaza la última frase solo en TapBeak.')
     dialog.showModal()
   })
   close.addEventListener('click', () => dialog.close())

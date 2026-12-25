@@ -1,8 +1,10 @@
-# SpeechToText 1.0.0 for Windows
+# TapBeak 1.0.0 for Windows
 
 [Español](es/RELEASES.md)
 
 The first Windows 11 x64 installer includes Whisper Base, the offline speech engine and the Windows input helper. It installs for the current user. Choose your microphone and shortcut at the end of setup. Spanish is the initial language.
+
+SpeechToText is now TapBeak. The first stable release brings the toucan to the app, Start menu and system tray. Existing SpeechToText settings are reused unless you already have a configured TapBeak profile. The code is available under the [MIT license](../LICENSE).
 
 ## Try it
 
@@ -12,12 +14,12 @@ The first Windows 11 x64 installer includes Whisper Base, the offline speech eng
 
 ## Files and limitations
 
-Download **SpeechToText-1.0.0-win-x64.exe** and **SpeechToText-1.0.0-win-x64.exe.sha256** together. Compare the SHA-256 values using the [installation instructions](../README.md#quick-start). The installer has no code-signing certificate. A matching checksum checks file integrity, not publisher identity.
+Download [TapBeak-1.0.0-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe) and [TapBeak-1.0.0-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256) together. Compare the SHA-256 values using the [installation instructions](../README.md#quick-start). The installer has no code-signing certificate. A matching checksum checks file integrity, not publisher identity.
 
-SpeechToText keeps recordings and drafts in memory. Copy important text before quitting. It skips password fields and cannot type into every Windows control. Use **Copy latest dictation** if insertion fails. Optional text models can misinterpret instructions. Review names and figures.
+TapBeak keeps recordings and drafts in memory. Copy important text before quitting. It skips password fields and cannot type into every Windows control. Use **Copy latest dictation** if insertion fails. Optional text models can misinterpret instructions. Review names and figures.
 
 ## Validation
 
-On Windows 11 x64, 48 automated tests and 14 Windows input checks passed. We also tested the interface in English and Spanish, installed and uninstalled the app through the setup wizard, and verified the Start menu shortcut and uninstall entry.
+On Windows 11 x64, 50 automated tests and 14 Windows input checks passed. We also tested the interface in English and Spanish, installed and uninstalled the app through the setup wizard, and verified the Start menu shortcut and uninstall entry.
 
 The installed app opened and released a physical microphone. We used a prerecorded Spanish sample to test offline transcription with Whisper Base. We also tested translation, summarization and drafting with Ollama and Qwen2.5 0.5B. In one Spanish test the model repeated the original text instead of shortening it.

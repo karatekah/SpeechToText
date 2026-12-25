@@ -1,6 +1,6 @@
 {
-  "name": "speech-to-text",
-  "productName": "SpeechToText",
+  "name": "tapbeak",
+  "productName": "TapBeak",
   "version": "1.0.0",
   "private": true,
   "main": "src/main.js",
@@ -18,5 +18,11 @@
   "devDependencies": {
     "electron": "45.8.2",
     "resedit": "3.1.1"
+  },
+  "license": "MIT",
+  "description": "Offline voice typing for Windows with local Whisper dictation and optional Ollama editing.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karatekah/TapBeak.git"
   }
 }

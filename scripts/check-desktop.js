@@ -73,6 +73,8 @@ async function check(window) {
   }
 
   await until('!openSettings.disabled')
+  assert.equal(window.getTitle(), 'TapBeak')
+  assert.ok(await run(`document.querySelector('header img[alt="TapBeak"]').naturalWidth > 0`))
   assert.ok(await run('record.getAttribute("aria-describedby") === "status"'))
   await run('transcript.value = "Draft"; openSettings.click()')
   await run('generalTab.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft"}))')

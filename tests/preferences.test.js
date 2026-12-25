@@ -3,10 +3,10 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
-const { readPreferences, savePreferences, openSettings } = require('../src/preferences')
+const { readPreferences, savePreferences, openSettings, selectProfile } = require('../src/preferences')
 
 function profile(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'speech-to-text-'))
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'tapbeak-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
   return path.join(directory, 'preferences.json')
 }
@@ -192,4 +192,34 @@ test('assistant shortcut is opt-in and a conflict leaves dictation unchanged', t
   assert.ok(readPreferences(file).assistantShortcut)
   settings.save({ ...settings.get(), assistantShortcut: false })
   assert.deepEqual([...keys.active], ['Control+Shift+Space'])
+})
+
+test('TapBeak reuses an existing SpeechToText profile and its device selection', t => {
+  const root = path.dirname(profile(t))
+  const legacy = path.join(root, 'SpeechToText')
+  const current = path.join(root, 'TapBeak')
+  fs.mkdirSync(legacy)
+  fs.mkdirSync(current)
+  savePreferences(path.join(legacy, 'preferences.json'), {
+    shortcut: 'Control+Alt+D', microphoneId: 'usb-mic', autoInsert: false
+  })
+  const file = path.join(selectProfile(root, current), 'preferences.json')
+  const settings = openSettings(file, keyboard(), () => {}).get()
+  assert.equal(settings.shortcut, 'Control+Alt+D')
+  assert.equal(settings.microphoneId, 'usb-mic')
+  assert.equal(settings.autoInsert, false)
+})
+
+test('new, configured and isolated TapBeak profiles stay independent', t => {
+  const root = path.dirname(profile(t))
+  const current = path.join(root, 'TapBeak')
+  const previous = path.join(root, 'SpeechToText')
+  const isolated = path.join(root, 'qa', 'TapBeak')
+  fs.mkdirSync(previous)
+  fs.mkdirSync(current)
+  assert.equal(selectProfile(root, current), current)
+  savePreferences(path.join(previous, 'preferences.json'), { language: 'de' })
+  assert.equal(selectProfile(root, isolated), isolated)
+  savePreferences(path.join(current, 'preferences.json'), { language: 'en' })
+  assert.equal(selectProfile(root, current), current)
 })

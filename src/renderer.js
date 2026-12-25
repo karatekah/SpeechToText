@@ -100,8 +100,8 @@ function render(phase, { text, error, cancelled, delivery, original, fallback } 
     : delivery || (original ? 'improved' : phase)
   statusLine.classList.toggle('error', warning)
   statusLine.textContent = cancelled ? messages.cancelled : messages[error || result]
-  const notice = manual ? label('Open SpeechToText to copy the dictation.',
-    'Abre SpeechToText para copiar el dictado.') : statusLine.textContent
+  const notice = manual ? label('Open TapBeak to copy the dictation.',
+    'Abre TapBeak para copiar el dictado.') : statusLine.textContent
   window.dictation.indicate(warning ? 'error' : phase, notice)
 
   if (text) {
@@ -130,9 +130,9 @@ function updateShortcut(values, keys) {
   const { shortcut, registered } = values
   assistant.configure(values)
   if (values.packaged) {
-    messages.setup = label('Missing engine. Reinstall SpeechToText.', 'Falta el motor. Reinstala SpeechToText.')
-    messages.engine = label('Transcription failed. Try again or reinstall SpeechToText.',
-      'Falló la transcripción. Reintenta o reinstala SpeechToText.')
+    messages.setup = label('Missing engine. Reinstall TapBeak.', 'Falta el motor. Reinstala TapBeak.')
+    messages.engine = label('Transcription failed. Try again or reinstall TapBeak.',
+      'Falló la transcripción. Reintenta o reinstala TapBeak.')
   }
   messages.idle = shortcut && !registered
     ? keys.join(' + ') + label(' unavailable. Use Record.', ' no disponible. Usa Grabar.')

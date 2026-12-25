@@ -16,7 +16,7 @@ export async function checkLaunch(root, profile) {
     '--disable-background-networking', '--use-fake-device-for-media-stream']
   if (sample) args.push('--use-file-for-fake-audio-capture=' + path.resolve(sample) + '%noloop')
   const started = performance.now()
-  const child = spawn(path.join(root, 'SpeechToText.exe'), args, { cwd: root, windowsHide: true })
+  const child = spawn(path.join(root, 'TapBeak.exe'), args, { cwd: root, windowsHide: true })
   const exited = once(child, 'exit')
   let socket
   try {
@@ -59,6 +59,8 @@ export async function checkLaunch(root, profile) {
       return reply
     }
     await wait(() => run('!!document.querySelector("#settings:not([hidden])")'), 'initial settings')
+    assert.equal(await run('document.title'), 'TapBeak')
+    assert.ok(await run('document.querySelector("header img").naturalWidth > 0'))
     console.log('Settings ready in', Math.round(performance.now() - started), 'ms')
     assert.ok(await run('!improveText.checked && !assistantKey.checked && language.value === "es" && !modifiers.value'))
     await run('saveSettings.click()')
@@ -88,7 +90,7 @@ export async function checkLaunch(root, profile) {
     try {
       await run('record.click()')
       await wait(() => run('document.querySelector("#status").classList.contains("error")'), 'missing engine')
-      assert.match(await run('document.querySelector("#status").textContent'), /reinstal(l|a) SpeechToText/i)
+      assert.match(await run('document.querySelector("#status").textContent'), /reinstal(l|a) TapBeak/i)
       console.log('PASS packaged recovery instructions for a missing engine')
     } finally {
       fs.renameSync(engine + '.disabled', engine)

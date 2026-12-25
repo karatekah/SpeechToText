@@ -1,4 +1,5 @@
 const fs = require('node:fs')
+const path = require('node:path')
 const { models, languages } = require('./models')
 const { localName } = require('./ollama')
 
@@ -23,6 +24,14 @@ function preferences(values) {
       ? values.microphoneId : '',
     shortcut: shortcuts.has(values?.shortcut) || values?.shortcut === '' ? values.shortcut : 'Control+Shift+Space'
   }
+}
+
+// Keep the original Chromium profile so microphone IDs remain valid.
+function selectProfile(appData, userData) {
+  if (userData !== path.join(appData, 'TapBeak') ||
+      fs.existsSync(path.join(userData, 'preferences.json'))) return userData
+  const previous = path.join(appData, 'SpeechToText')
+  return fs.existsSync(path.join(previous, 'preferences.json')) ? previous : userData
 }
 
 function readPreferences(file) {
@@ -82,4 +91,4 @@ function openSettings(file, keyboard, toggle, assist) {
   return { get, save }
 }
 
-module.exports = { readPreferences, savePreferences, openSettings, modifiers, keys }
+module.exports = { selectProfile, readPreferences, savePreferences, openSettings, modifiers, keys }

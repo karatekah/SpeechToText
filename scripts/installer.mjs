@@ -25,19 +25,10 @@ const root = path.join(folder, 'payload')
 const app = path.join(root, 'resources/app')
 const engine = path.join(app, '.local')
 const electron = path.resolve('node_modules/electron/dist')
-const file = path.join(output, 'SpeechToText-' + pkg.version + '-win-x64.exe')
+const file = path.join(output, pkg.productName + '-' + pkg.version + '-win-x64.exe')
 
 function brand() {
-  const png = fs.readFileSync('src/tray.png')
-  const header = Buffer.alloc(22)
-  header.writeUInt16LE(1, 2)
-  header.writeUInt16LE(1, 4)
-  header[6] = header[7] = 32
-  header.writeUInt16LE(1, 10)
-  header.writeUInt16LE(32, 12)
-  header.writeUInt32LE(png.length, 14)
-  header.writeUInt32LE(22, 18)
-  const ico = Buffer.concat([header, png])
+  const ico = fs.readFileSync('src/tapbeak.ico')
   fs.writeFileSync(path.join(folder, 'app.ico'), ico)
   const exe = NtExecutable.from(fs.readFileSync(path.join(electron, 'electron.exe')), { ignoreCert: true })
   const resources = NtExecutableResource.from(exe)
@@ -49,11 +40,11 @@ function brand() {
   info.setProductVersion(...version, 0, 1033)
   info.setStringValues({ lang: 1033, codepage: 1200 }, {
     CompanyName: 'karatekah', ProductName: pkg.productName, FileDescription: pkg.productName,
-    InternalName: pkg.productName, OriginalFilename: 'SpeechToText.exe'
+    InternalName: pkg.productName, OriginalFilename: pkg.productName + '.exe'
   })
   info.outputToResourceEntries(resources.entries)
   resources.outputResource(exe)
-  fs.writeFileSync(path.join(root, 'SpeechToText.exe'), Buffer.from(exe.generate()))
+  fs.writeFileSync(path.join(root, pkg.productName + '.exe'), Buffer.from(exe.generate()))
 }
 
 try {
@@ -69,11 +60,12 @@ try {
     fs.cpSync(path.join(electron, name), path.join(root, name), { recursive: true })
   }
   brand()
-  const { name, productName, version, main } = pkg
-  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name, productName, version, main }))
+  const { name, productName, version, main, license } = pkg
+  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name, productName, version, main, license }))
   for (const name of fs.readdirSync('src')) {
-    if (/\.(m?js|html|css|svg|png)$/.test(name)) fs.copyFileSync(path.join('src', name), path.join(app, 'src', name))
+    if (/\.(m?js|html|css|svg|ico|png)$/.test(name)) fs.copyFileSync(path.join('src', name), path.join(app, 'src', name))
   }
+  fs.copyFileSync('LICENSE', path.join(root, productName + '-LICENSE.txt'))
   for (const name of ['whisper-cpp-LICENSE.txt', 'whisper-model-LICENSE.txt']) {
     fs.copyFileSync(path.join('scripts', name), path.join(root, name))
   }

@@ -5,8 +5,17 @@ const { library, languages } = require('./models')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
 const { createOllama } = require('./ollama')
-const { openSettings, modifiers, keys } = require('./preferences')
+const { selectProfile, openSettings, modifiers, keys } = require('./preferences')
 const { attachTray } = require('./tray')
+
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  const current = app.getPath('userData')
+  const profile = selectProfile(app.getPath('appData'), current)
+  if (profile !== current) {
+    app.setPath('userData', profile)
+    app.setPath('sessionData', profile)
+  }
+}
 
 if (app.requestSingleInstanceLock()) app.whenReady().then(start)
 else app.quit()
@@ -18,10 +27,10 @@ async function start() {
     height: 456,
     minWidth: 360,
     minHeight: 384,
-    icon: path.join(__dirname, 'tray.png'),
-    backgroundColor: '#f7f8fc',
+    icon: path.join(__dirname, 'tapbeak.ico'),
+    backgroundColor: '#f6f9fc',
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#f7f8fc', symbolColor: '#22243b', height: 46 },
+    titleBarOverlay: { color: '#f6f9fc', symbolColor: '#191b24', height: 46 },
     webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') }
   })
 
